@@ -21,7 +21,7 @@ dotfiles, wallpapers, system files and services) on Debian testing (forky/sid).
 Options:
   --dry-run         Show what would be done without changing anything.
   --skip-packages   Skip native Debian packages (apt).
-  --skip-apps       Skip third-party apps (repos, .deb, Flatpak).
+  --skip-apps       Skip third-party apps (repos and .deb packages).
   --skip-userland   Skip user-level tools (Rust, Go, Zed, LuaLS, monid, ...).
   --skip-desktop    Skip dotfiles, wallpapers, system files and services.
   -h, --help        Show this help.
