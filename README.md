@@ -2,7 +2,8 @@
 
 Private backup and reproducible installer for the desktop setup of this PC:
 Hyprland with a Lua config, a custom Quickshell "island" shell, the
-`apple-theme` palette generator, dotfiles, wallpapers, system files, and all
+`apple-theme` palette generator, SDDM with a custom minimal "apple-clean"
+login theme, dotfiles, wallpapers, Apple SF fonts, system files, and all
 installed tools/apps.
 
 The installer targets **Debian testing (forky/sid)** on x86_64. It reproduces
@@ -28,9 +29,11 @@ Run as your normal user (not root) with `sudo` available. The script calls
   the bundled binaries are amd64), with `sudo` installed and your user allowed
   to use it. A fresh minimal Debian testing install is enough; the installer
   adds the Brave, Docker and Proton VPN apt repositories itself.
-- No display manager is required or configured.
-- About 5 GB of free disk space (desktop packages, third-party apps, Rust
-  toolchain, Go, Zed, Docker images, and a few temporary downloads).
+- SDDM is configured as the display manager (no autologin); the installer
+  enables it and installs the custom `apple-clean` theme.
+- About 6 GB of free disk space (desktop packages, third-party apps, Rust
+  toolchain, Go, Zed, Docker images, 573 MB of SF fonts, and temporary
+  downloads).
 - Network access during installation.
 - The hardware/firmware packages mirror the original Intel laptop; see the
   notes below if you install on different hardware.
@@ -48,8 +51,10 @@ Optional selective stages:
 
 1. **Log out and back in (or reboot)** so new group memberships
    (`docker`, `uaccess`) apply.
-2. **Start Hyprland**: the original machine has no display manager. Log in on a
-   TTY and run `start-hyprland`, then check
+2. **Log in through SDDM**: SDDM starts on boot with the `apple-clean` theme
+   (GreenHill wallpaper, clock, translucent login card). Enter your password;
+   the Hyprland session is selected automatically. If SDDM is ever
+   unavailable, log in on a TTY and run `start-hyprland`. Then check
    `~/.config/quickshell/tools/doctor.sh`.
 3. **GitHub CLI**: `gh auth login` (`.gitconfig` uses `gh` as git credential
    helper). The repo itself is cloned from GitHub, so you already have access.
@@ -68,9 +73,10 @@ Optional selective stages:
    intentionally not committed).
 7. **Sign in to apps**: Proton VPN, Geph, Throne, LocalSend, Obsidian
    (vault/sync), Hex (keyboard shortcut setup), Brave (sync bookmarks etc.).
-8. **Optional Apple fonts**: see [`assets/fonts/README.md`](assets/fonts/README.md).
-   The theme maps SF names to Inter / JetBrains Mono, so the desktop looks
-   correct without them.
+8. **Fonts**: the Apple SF fonts (SF Pro, SF Compact, SF Mono, New York, SF
+   Multilingual Extensions) are included and installed to
+   `~/.local/share/fonts`; see [`assets/fonts/README.md`](assets/fonts/README.md).
+   Fontconfig still maps SF names to Inter / JetBrains Mono as fallback.
 9. If user systemd was unavailable during install, enable user units after
    entering Hyprland:
    ```sh
@@ -85,9 +91,9 @@ packages/
   debian.txt               native Debian testing packages
 scripts/
   lib.sh                   shared helpers (logging, sudo/download wrappers, backup)
-  debian.sh                apt repos, third-party .deb/Flatpak apps
+  debian.sh                apt repos, third-party .deb apps, SDDM, Geph deb
   userland.sh              Rust, Go, Zed, LuaLS, monid, browse, amane, corepack
-  desktop.sh               dotfiles, wallpapers, desktop entries, system files, services
+  desktop.sh               dotfiles, fonts, wallpapers, SDDM, desktop entries, system files, services
   install_throne.py        non-interactive Throne installer (/opt/Throne)
   verify.sh                post-install sanity checks
 dotfiles/home/             files copied into $HOME
@@ -113,9 +119,12 @@ assets/
   wallpapers/              5 wallpapers -> ~/Pictures/wallpapers
   bin/hyprscreenshot       custom binary -> /usr/local/bin/hyprscreenshot
   bin/browse               browse 0.4.0 binary -> ~/.local/bin/browse
-  fonts/README.md          note about optional Apple fonts
+  fonts/families/          Apple SF fonts (573 MB) -> ~/.local/share/fonts
+  geph/gephgui-wry_5.8.0_amd64.deb   native Geph 5.8.0 package
 system/
   apt/                     Brave + Docker apt .sources files
+  sddm/themes/apple-clean/ SDDM login theme (Main.qml, background, metadata)
+  sddm/conf.d/10-system-setup.conf   /etc/sddm.conf.d/10-system-setup.conf
   etc/udev/rules.d/60-uinput-uaccess.rules
   etc/sysctl.d/30-brave.conf
 ```
@@ -135,6 +144,7 @@ Third-party and user-level tools are installed by the scripts:
 | Component | Source on Debian testing |
 |---|---|
 | Desktop | `hyprland`, `hyprland-guiutils`, `hyprlock`, `hyprpaper`, `hyprpicker`, `hyprpolkitagent`, `hyprwayland-scanner`, `quickshell`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` (apt) |
+| Display manager | `sddm` + Qt6 QML modules (installed with `--no-install-recommends`), custom `apple-clean` theme, config in `/etc/sddm.conf.d/10-system-setup.conf`, enabled as `display-manager.service` |
 | Terminal/CLI | `foot`, `fish`, `neovim`, `fastfetch`, `btop`, `hugo`, `just`, `python3`, `python3-evdev`, `nodejs`, `npm` |
 | Brave | official Brave apt repo |
 | Docker | official Docker apt repo (`docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`; suite `trixie`) |
@@ -144,7 +154,7 @@ Third-party and user-level tools are installed by the scripts:
 | OpenCode Desktop 2.5.1 | GitHub release `.deb` |
 | LocalSend 1.19.0 | GitHub release `.deb` |
 | Hex voice dictation 3.8.1 | anoma.ly `.deb` |
-| Geph 5.9.4 | official Flatpak bundle (Flathub runtime) |
+| Geph 5.8.0 | bundled native Debian package `assets/geph/gephgui-wry_5.8.0_amd64.deb` (no Flatpak) |
 | Throne 1.4.6 | `scripts/install_throne.py` → `/opt/Throne` |
 | Zed | official `https://zed.dev/install.sh` → `~/.local/zed.app` |
 | lua-language-server 3.19.2 | GitHub release tarball → `~/.local/share/lua-language-server` + wrapper |
@@ -155,13 +165,24 @@ Third-party and user-level tools are installed by the scripts:
 | amane CLI | `cargo install --locked --git https://github.com/MystiaFin/amane.git amane-cli` |
 | browse 0.4.0 | bundled `assets/bin/browse` |
 | hyprscreenshot | bundled binary → `/usr/local/bin` |
-| Fonts | `fonts-font-awesome`, `fonts-inter`, `fonts-jetbrains-mono`, `fonts-noto-*` |
+| Fonts | `fonts-font-awesome`, `fonts-inter`, `fonts-jetbrains-mono`, `fonts-noto-*` + Apple SF fonts from `assets/fonts/families` |
 
 Notes:
 
-- The original machine had Geph **5.8.0** from a local `.deb` that is no longer
-  distributed; the installer uses the current official **5.9.4** Flatpak
-  bundle instead.
+- Geph is the native **5.8.0** `.deb` (the version that actually works),
+  bundled in `assets/geph/` from the official
+  [`geph-official/gephgui-pkg`](https://github.com/geph-official/gephgui-pkg)
+  `v5.8.0` release (`geph-linux-5.8.0.deb`). The only change is the package
+  control dependency `policykit-1` → `polkitd`, because Debian testing no
+  longer provides `policykit-1`; the binaries, desktop file and icon are
+  byte-identical to the version installed on the original machine. Flatpak is
+  not used.
+- **SDDM**: the `apple-clean` theme is a Qt6 QML theme using the GreenHill
+  wallpaper, Inter font and a translucent login card. The config sets it as
+  the current theme and turns NumLock on; SDDM is enabled without autologin
+  and starts on the next boot. Sessions are read from
+  `/usr/share/wayland-sessions` and the theme selects the plain `Hyprland`
+  session automatically.
 - `just` was originally `cargo install just`; the installer uses the Debian
   testing package of the same version (1.59.0).
 - Hardware/firmware packages (`intel-microcode`, `firmware-intel-graphics`,
@@ -180,8 +201,8 @@ Never committed here: `~/.ssh`, `~/.config/gh/hosts.yml`,
 keyrings (`~/.local/share/keyrings`), browse relay/browser tokens
 (`~/.local/share/browse/*`), app data/databases for Brave, Obsidian, Proton,
 Throne, Hex, OpenCode, Zed, LocalSend, `~/freellmapi/.env` (and other project
-data), shell histories, Trash, backups (`*.bak`), and the Apple font files.
-See `assets/fonts/README.md` for how to bring the fonts over manually.
+data), shell histories, Trash, and backups (`*.bak`). The Apple SF fonts are
+included under `assets/fonts/families/`; see `assets/fonts/README.md`.
 
 ## Verification
 
@@ -190,8 +211,8 @@ See `assets/fonts/README.md` for how to bring the fonts over manually.
 ~/.config/quickshell/tools/doctor.sh
 ```
 
-`scripts/verify.sh` checks that the expected commands, configs, wallpapers and
-services are present.
+`scripts/verify.sh` checks that the expected commands, configs, wallpapers,
+fonts, SDDM theme/config and services are present.
 
 ## Credits / upstream docs
 

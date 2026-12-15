@@ -1,0 +1,7 @@
+*.otf binary
+*.ttf binary
+*.ttc binary
+*.jpg binary
+*.png binary
+*.deb binary
+assets/bin/* binary

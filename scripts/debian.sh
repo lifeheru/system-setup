@@ -10,12 +10,24 @@ debian_install_packages() {
     if is_dry; then
         printf '  [dry-run] apt-get update\n'
         printf '  [dry-run] apt-get install -y (%s packages from packages/debian.txt)\n' "${#pkgs[@]}"
+        printf '  [dry-run] apt-get install -y --no-install-recommends sddm qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-window\n'
         return 0
     fi
 
     log "Installing ${#pkgs[@]} native Debian packages..."
     sudo env DEBIAN_FRONTEND=noninteractive apt-get update
     sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "${pkgs[@]}"
+    debian_install_display_manager
+}
+
+debian_install_display_manager() {
+    log "Installing SDDM display manager (Qt6 QML modules, no extra theme packages)..."
+    sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        sddm \
+        qml6-module-qtquick \
+        qml6-module-qtquick-controls \
+        qml6-module-qtquick-layouts \
+        qml6-module-qtquick-window
 }
 
 debian_add_brave_repo() {
@@ -46,11 +58,10 @@ debian_add_protonvpn_repo() {
 }
 
 debian_install_geph() {
-    log "Installing Geph (official Flatpak bundle, 5.9.4)..."
-    local bundle="$WORK_DIR/Geph-x86_64.flatpak"
-    run flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-    download "https://dl.geph.io/geph-releases/linux-stable/5.9.4/Geph-x86_64.flatpak" "$bundle"
-    run flatpak install --user --noninteractive -y "$bundle"
+    log "Installing Geph 5.8.0 (native Debian package)..."
+    local deb="$REPO_DIR/assets/geph/gephgui-wry_5.8.0_amd64.deb"
+    [ -f "$deb" ] || die "Missing bundled Geph package: $deb"
+    sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "$deb"
 }
 
 debian_install_apps() {

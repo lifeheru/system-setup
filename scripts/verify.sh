@@ -52,18 +52,6 @@ check_exec() {
     return 1
 }
 
-# Check a Flatpak app id (Debian installs Geph as the official Flatpak bundle).
-check_flatpak() {
-    local label="$1" appid="$2"
-    if command -v flatpak >/dev/null 2>&1 &&
-        flatpak list --app --columns=application 2>/dev/null | grep -qx "$appid"; then
-        printf '  [ok]      %s (flatpak %s)\n' "$label" "$appid"
-        ok=$((ok + 1))
-        return 0
-    fi
-    return 1
-}
-
 echo "== Desktop =="
 check_any Hyprland hyprland Hyprland start-hyprland
 check_any hyprctl hyprctl
@@ -99,6 +87,7 @@ check_any notify-send notify-send
 check_any jq jq
 
 echo "== Apps =="
+check_any SDDM sddm
 check_any Brave brave-browser-stable brave-browser brave
 check_any Docker docker
 check_any GitHub-CLI gh
@@ -106,7 +95,7 @@ check_any Obsidian obsidian
 check_exec OpenCode opencode opencode-desktop /opt/OpenCode/ai.opencode
 check_any LocalSend localsend localsend_app
 check_any Hex hex
-check_any Geph gephgui-wry geph5 || check_flatpak Geph io.geph.GephGui || true
+check_any Geph gephgui-wry geph5
 check_exec Throne /opt/Throne/Throne throne
 check_any ProtonVPN protonvpn proton-vpn-gtk-app || true
 check_any Zed zed
@@ -140,6 +129,11 @@ check_file "$HOME/.local/zed.app/bin/zed"
 check_file "$HOME/Pictures/wallpapers/GreenHill.jpg"
 check_file "/usr/local/bin/hyprscreenshot"
 check_file "/etc/udev/rules.d/60-uinput-uaccess.rules"
+check_file "/usr/share/sddm/themes/apple-clean/Main.qml"
+check_file "/etc/sddm.conf.d/10-system-setup.conf"
+check_file "/etc/systemd/system/display-manager.service"
+check_file "$HOME/.local/share/fonts/SF Pro"
+check_file "$HOME/.local/share/fonts/SF Mono"
 
 if [ -x "$HOME/.config/quickshell/tools/doctor.sh" ]; then
     echo

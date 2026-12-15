@@ -1,25 +1,28 @@
-# Apple fonts are not included in this repository
+# Apple SF fonts
 
-The original PC has these proprietary Apple font families installed in
-`~/.local/share/fonts/` (about 566 MB total):
+The original PC's Apple font families are included in this repository under
+`families/` (about 573 MB total, 155 files):
 
-- `New York`
-- `SF Compact`
-- `SF Mono`
-- `SF Multilingual Extensions`
-- `SF Pro`
+- `SF Pro` (309 MB)
+- `SF Compact` (252 MB)
+- `SF Mono` (1.2 MB)
+- `New York` (7.4 MB)
+- `SF Multilingual Extensions` (2.7 MB)
 
-They are not committed here because of their size and licensing. They are also
-not required for the look of the desktop: `~/.config/fontconfig/fonts.conf`
-maps `SF Pro*`, `SF UI*`, `system-ui` and `sans-serif` to **Inter**, and
-`SF Mono`/`SFMono-Regular`/`monospace` to **JetBrains Mono** (installed from
-the Debian packages `fonts-inter` and `fonts-jetbrains-mono`).
-
-To restore the exact font files on the new machine, copy the directories above
-from the old machine into `~/.local/share/fonts/` and run:
+`install.sh` copies them into `~/.local/share/fonts/` and runs `fc-cache -f`.
+To install them manually:
 
 ```sh
+mkdir -p ~/.local/share/fonts
+cp -a assets/fonts/families/. ~/.local/share/fonts/
 fc-cache -f
 ```
 
-The original machine's fonts came from `SFWindows.27.0.1789118100.zip`.
+`~/.config/fontconfig/fonts.conf` still maps `SF Pro*`, `SF UI*`, `system-ui`
+and `sans-serif` to **Inter**, and `SF Mono`/`SFMono-Regular`/`monospace` to
+**JetBrains Mono**, so apps keep consistent fallbacks if a specific Apple
+family is missing.
+
+The original files came from `SFWindows.27.0.1789118100.zip`. They are Apple
+proprietary fonts, kept in this private repository for personal backup only;
+do not redistribute them.

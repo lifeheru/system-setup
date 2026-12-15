@@ -109,7 +109,6 @@ gvfs
 gvfs-backends
 openssh-client
 openssh-server
-flatpak
 
 # --- Wayland utilities ------------------------------------------------------
 cliphist

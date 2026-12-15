@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Apple Clean
+Description=Minimal translucent login screen matching the Hyprland/Apple desktop
+Author=lifeheru
+License=MIT
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=apple-clean
+Theme-API=2.0
+QtVersion=6

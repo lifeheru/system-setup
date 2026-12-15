@@ -73,6 +73,47 @@ install_dotfiles() {
     fi
 }
 
+install_fonts() {
+    log "Installing Apple SF fonts to ~/.local/share/fonts..."
+    local src="$REPO_DIR/assets/fonts/families"
+    local dst="$HOME/.local/share/fonts"
+    [ -d "$src" ] || die "Missing fonts directory: $src"
+    if is_dry; then
+        printf '  [dry-run] copy %s/* -> %s/ and run fc-cache -f\n' "${src#"$REPO_DIR"/}" "${dst#"$HOME"/}"
+        return 0
+    fi
+    mkdir -p "$dst"
+    cp -a -- "$src"/. "$dst"/
+    if command -v fc-cache >/dev/null 2>&1; then
+        fc-cache -f "$dst" >/dev/null 2>&1 || warn "fc-cache failed"
+    fi
+}
+
+install_sddm() {
+    log "Installing SDDM theme (apple-clean) and configuration..."
+    local src="$REPO_DIR/system/sddm/themes/apple-clean"
+    local dst="/usr/share/sddm/themes/apple-clean"
+    [ -d "$src" ] || die "Missing SDDM theme directory: $src"
+    if is_dry; then
+        printf '  [dry-run] install %s -> %s\n' "${src#"$REPO_DIR"/}" "$dst"
+        printf '  [dry-run] install system/sddm/conf.d/10-system-setup.conf -> /etc/sddm.conf.d/10-system-setup.conf\n'
+        printf '  [dry-run] systemctl enable sddm.service\n'
+        return 0
+    fi
+    sudo rm -rf -- "$dst"
+    sudo install -d -m 0755 "$dst"
+    sudo install -m 0644 "$src"/* "$dst"/
+    sudo install -D -m 0644 \
+        "$REPO_DIR/system/sddm/conf.d/10-system-setup.conf" \
+        /etc/sddm.conf.d/10-system-setup.conf
+    if [ -f /usr/lib/systemd/system/sddm.service ]; then
+        sudo systemctl enable sddm.service >/dev/null 2>&1 || warn "Could not enable sddm.service"
+        log "SDDM enabled as display-manager.service (starts on next boot)."
+    else
+        warn "sddm.service not found; install the packages stage first."
+    fi
+}
+
 install_wallpapers() {
     log "Installing wallpapers to ~/Pictures/wallpapers..."
     local src="$REPO_DIR/assets/wallpapers"
@@ -165,8 +206,10 @@ enable_services() {
 
 install_desktop() {
     install_dotfiles
+    install_fonts
     install_wallpapers
     generate_brave_desktop_overrides
+    install_sddm
     install_system_files
     enable_services
     if ! is_dry && [ -d "$BACKUP_DIR" ]; then
