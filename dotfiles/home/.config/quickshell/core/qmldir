@@ -1,0 +1,8 @@
+singleton Theme Theme.qml
+singleton Icons Icons.qml
+Spring Spring.qml
+Page Page.qml
+Label Label.qml
+Icon Icon.qml
+Corners Corners.qml
+IslandState IslandState.qml

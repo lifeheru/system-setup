@@ -1,0 +1,5 @@
+singleton Format Format.qml
+FileModel FileModel.qml
+FileRow FileRow.qml
+ToolbarButton ToolbarButton.qml
+PromptOverlay PromptOverlay.qml

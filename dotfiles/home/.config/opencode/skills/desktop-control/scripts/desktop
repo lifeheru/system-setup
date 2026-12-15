@@ -1,0 +1,534 @@
+#!/usr/bin/env bash
+# desktop — see and drive the desktop on Wayland/Hyprland.
+#   观察: grim/slurp/tesseract/hyprctl     驱动: ydotool (uinput)
+set -uo pipefail
+
+SELF="$(readlink -f "$0")"
+DIR="$(dirname "$SELF")"
+# ydotoold may listen on the runtime dir (our unit) or /tmp (Debian's unit)
+find_socket() {
+  local s
+  for s in "${YDOTOOL_SOCKET:-}" "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/.ydotool_socket" "/tmp/.ydotool_socket"; do
+    if [ -n "$s" ] && [ -S "$s" ]; then printf '%s\n' "$s"; return 0; fi
+  done
+  printf '%s\n' "${XDG_RUNTIME_DIR:-/tmp}/.ydotool_socket"
+}
+export YDOTOOL_SOCKET="$(find_socket)"
+
+die()  { printf 'error: %s\n' "$*" >&2; exit 1; }
+note() { printf '%s\n' "$*" >&2; }
+need() { command -v "$1" >/dev/null 2>&1 || die "missing '$1' — run: $SELF doctor"; }
+
+yd() {
+  need ydotool
+  ydotool "$@" 2>&1 | grep -v '^$' >&2
+  local rc=${PIPESTATUS[0]}
+  if [ "$rc" -ne 0 ]; then
+    die "ydotool failed (rc=$rc). Is ydotoold running with /dev/uinput access? run: $SELF doctor"
+  fi
+}
+
+# ---------- read ----------
+cmd_windows() {
+  need hyprctl
+  hyprctl -j clients | python3 -c '
+import json,sys
+cs=json.load(sys.stdin)
+cs.sort(key=lambda c:(c["workspace"]["id"], c["at"][0]))
+out=[]
+for c in cs:
+    out.append({
+      "class": c.get("class"), "title": c.get("title"),
+      "at": c.get("at"), "size": c.get("size"),
+      "workspace": c["workspace"].get("name"),
+      "floating": c.get("floating"), "address": c.get("address"),
+      "focused": c.get("focusHistoryID")==0,
+    })
+print(json.dumps(out, indent=2))'
+}
+
+cmd_active() {
+  need hyprctl
+  hyprctl -j activewindow | python3 -c '
+import json,sys
+c=json.load(sys.stdin)
+print(json.dumps({k:c.get(k) for k in ("class","title","at","size","address","floating")}, indent=2))'
+}
+
+cmd_cursor() { need hyprctl; hyprctl cursorpos; }
+
+cmd_monitors() {
+  need hyprctl
+  hyprctl -j monitors | python3 -c '
+import json,sys
+for m in json.load(sys.stdin):
+    print("%s: %sx%s at %s,%s scale=%s focus=%s" % (
+        m["name"], m["width"], m["height"], m["x"], m["y"], m.get("scale"), m.get("focused")))'
+}
+
+cmd_layers() {
+  # Layer surfaces (bars, panels, notification toasts) are NOT windows:
+  # they never show up in "windows". This is how you see them.
+  need hyprctl
+  hyprctl -j layers | python3 -c '
+import json,sys
+data=json.load(sys.stdin)
+for mon, info in data.items():
+    for level, surfaces in sorted(info["levels"].items()):
+        for s in surfaces:
+            print("%-10s level %s  %-18s %4d,%-4d %4dx%-4d pid %s" % (
+                mon, level, s["namespace"], s["x"], s["y"], s["w"], s["h"], s["pid"]))'
+}
+
+cmd_notify() {
+  need notify-send
+  local body="${1:-desktop-control test}" title="${2:-OpenCode}" timeout="${3:-4000}"
+  notify-send -a desktop-control -t "$timeout" "$title" "$body" \
+    || die "notify-send failed (is a notification daemon on the bus?)"
+  printf 'sent: %s / %s (timeout %sms)\n' "$title" "$body" "$timeout"
+}
+
+# ---------- screenshots ----------
+shot_path() { printf '%s/desktop-%s.png' "${SHOT_DIR:-/tmp/opencode}" "$(date +%Y%m%d-%H%M%S)"; }
+
+cmd_shot() {
+  need grim; mkdir -p "${SHOT_DIR:-/tmp/opencode}"
+  local out="" geo=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -w|--window) geo=$(window_geometry) ;;
+      -g|--geometry) shift; geo="$1" ;;
+      -r|--region) need slurp; geo=$(slurp) || die "region selection cancelled" ;;
+      -o|--out) shift; out="$1" ;;
+      *) out="$1" ;;
+    esac; shift
+  done
+  out="${out:-$(shot_path)}"
+  if [ -n "$geo" ]; then grim -g "$geo" "$out"; else grim "$out"; fi
+  [ -f "$out" ] || die "screenshot failed"
+  printf '%s\n' "$out"
+}
+
+window_geometry() {
+  need hyprctl
+  hyprctl -j activewindow | python3 -c '
+import json,sys
+c=json.load(sys.stdin)
+x,y=c["at"]; w,h=c["size"]
+print(f"{x},{y} {w}x{h}")'
+}
+
+cmd_see() {
+  need tesseract
+  local img
+  img=$(cmd_shot "$@") || exit 1
+  printf 'image: %s\n\n' "$img"
+  tesseract "$img" - 2>/dev/null
+}
+
+# ---------- keyboard ----------
+keycode() {
+  case "${1,,}" in
+    1)echo 2;; 2)echo 3;; 3)echo 4;; 4)echo 5;; 5)echo 6;; 6)echo 7;; 7)echo 8;; 8)echo 9;; 9)echo 10;; 0)echo 11;;
+    a)echo 30;;b)echo 48;;c)echo 46;;d)echo 32;;e)echo 18;;f)echo 33;;g)echo 34;;h)echo 35;;
+    i)echo 23;;j)echo 36;;k)echo 37;;l)echo 38;;m)echo 50;;n)echo 49;;o)echo 24;;p)echo 25;;
+    q)echo 16;;r)echo 19;;s)echo 31;;t)echo 20;;u)echo 22;;v)echo 47;;w)echo 17;;x)echo 45;;
+    y)echo 21;;z)echo 44;;
+    return|enter)echo 28;; esc|escape)echo 1;; tab)echo 15;; space)echo 57;;
+    backspace)echo 14;; delete|del)echo 111;; insert)echo 110;;
+    left)echo 105;; right)echo 106;; up)echo 103;; down)echo 108;;
+    home)echo 102;; end)echo 107;; pageup|prior)echo 104;; pagedown|next)echo 109;;
+    f1)echo 59;;f2)echo 60;;f3)echo 61;;f4)echo 62;;f5)echo 63;;f6)echo 64;;
+    f7)echo 65;;f8)echo 66;;f9)echo 67;;f10)echo 68;;f11)echo 87;;f12)echo 88;;
+    minus)echo 12;; equal)echo 13;; comma)echo 51;; period|dot)echo 52;; slash)echo 53;;
+    semicolon)echo 39;; apostrophe)echo 40;; grave)echo 41;; backslash)echo 43;;
+    leftbrace)echo 26;; rightbrace)echo 27;;
+    *) echo "" ;;
+  esac
+}
+
+cmd_key() {
+  [ $# -ge 1 ] || die "usage: key ctrl+shift+t"
+  local combo="$1" mods="" codes=() part code
+  IFS='+' read -ra parts <<< "$combo"
+  for part in "${parts[@]}"; do
+    case "${part,,}" in
+      ctrl|control) mods+="29 " ;;
+      shift) mods+="42 " ;;
+      alt|meta) mods+="56 " ;;
+      super|win|cmd|logo) mods+="125 " ;;
+      *)
+        code=$(keycode "$part")
+        [ -n "$code" ] || die "unknown key '$part' (use: a-z, 0-9, return, tab, esc, up/down/left/right, f1-f12, comma, dot, minus, ...)"
+        codes+=("$code") ;;
+    esac
+  done
+  [ ${#codes[@]} -gt 0 ] || die "no non-modifier key in '$combo'"
+  local seq=() m c
+  for m in $mods; do seq+=("$m:1"); done
+  for c in "${codes[@]}"; do seq+=("$c:1"); done
+  for c in "${codes[@]}"; do seq+=("$c:0"); done
+  for m in $mods; do seq+=("$m:0"); done
+  yd key "${seq[@]}"
+}
+
+cmd_type() {
+  local text="$1"
+  # newlines -> real Enter presses, everything else literal
+  local first=1 line
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [ "$first" -eq 1 ]; then first=0; else yd key 28:1 28:0; fi
+    [ -z "$line" ] || printf '%s' "$line" | yd type -f -
+  done <<< "$text"
+}
+
+# ---------- mouse ----------
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/desktop-control"
+
+factor_get() { cat "$CACHE_DIR/absfactor" 2>/dev/null || echo "1 1"; }
+
+raw_move() {
+  ydotool mousemove --absolute -x "$1" -y "$2" 2>/dev/null \
+    || yd mousemove --absolute "$1" "$2"
+}
+
+# The uinput device's absolute range rarely matches the logical screen size, so
+# raw coordinates arrive scaled (2x on this machine). Measure it, then convert.
+cmd_calibrate() {
+  need hyprctl; mkdir -p "$CACHE_DIR"
+  local p1 p2 x1 y1 x2 y2 fx fy
+  raw_move 200 150; sleep 0.25; p1=$(hyprctl cursorpos); p1=${p1//,/ }
+  raw_move 400 300; sleep 0.25; p2=$(hyprctl cursorpos); p2=${p2//,/ }
+  read -r x1 y1 <<< "$p1"; read -r x2 y2 <<< "$p2"
+  fx=$(python3 -c "print(round(($x2-$x1)/(400-200),4))" 2>/dev/null)
+  fy=$(python3 -c "print(round(($y2-$y1)/(300-150),4))" 2>/dev/null)
+  if [ -z "$fx" ] || [ -z "$fy" ] || [ "$fx" = "0" ] || [ "$fy" = "0" ]; then
+    die "calibration failed (cursor did not move) — run: $SELF doctor"
+  fi
+  printf '%s %s\n' "$fx" "$fy" > "$CACHE_DIR/absfactor"
+  printf 'calibrated: factor %s x %s\n' "$fx" "$fy"
+}
+
+cmd_move() {
+  [ $# -eq 2 ] || die "usage: move X Y"
+  local fx fy rx ry
+  read -r fx fy < <(factor_get)
+  rx=$(python3 -c "print(max(0,round($1/$fx)))")
+  ry=$(python3 -c "print(max(0,round($2/$fy)))")
+  raw_move "$rx" "$ry"
+}
+
+cmd_click() {
+  local button=left x="" y=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      left|right|middle|1|2|3) button="$1" ;;
+      *) if [ -z "$x" ]; then x="$1"; else y="$1"; fi ;;
+    esac; shift
+  done
+  if [ -n "$x" ] && [ -n "$y" ]; then cmd_move "$x" "$y"; sleep 0.15; fi
+  case "$button" in
+    left|1) yd click 0xC0 ;;
+    right|3) yd click 0xC1 ;;
+    middle|2) yd click 0xC2 ;;
+  esac
+}
+
+cmd_double() { cmd_click "$@"; sleep 0.08; cmd_click "$@"; }
+cmd_triple() { cmd_click "$@"; sleep 0.08; cmd_click "$@"; sleep 0.08; cmd_click "$@"; }
+
+cmd_drag() {
+  [ $# -eq 4 ] || die "usage: drag X1 Y1 X2 Y2"
+  local x1=$1 y1=$2 x2=$3 y2=$4 fx fy i sx sy
+  read -r fx fy < <(factor_get)
+  cmd_move "$x1" "$y1"; sleep 0.15
+  yd click 0x40            # left button down
+  for i in 1 2 3 4 5 6 7 8; do
+    sx=$(( x1 + (x2-x1)*i/8 )); sy=$(( y1 + (y2-y1)*i/8 ))
+    raw_move "$(python3 -c "print(max(0,round($sx/$fx)))")" \
+             "$(python3 -c "print(max(0,round($sy/$fy)))")"
+    sleep 0.02
+  done
+  sleep 0.05; yd click 0x80  # left button up
+}
+
+cmd_scroll() {
+  local n="${1:-3}"
+  if python3 -c 'import evdev' 2>/dev/null; then
+    python3 "$DIR/wheel.py" "$n" || die "scroll failed (needs /dev/uinput access, see doctor)"
+  else
+    local i key=next
+    [ "$n" -lt 0 ] && { key=prior; n=$(( -n )); }
+    for ((i=0;i<n;i++)); do cmd_key "$key"; sleep 0.05; done
+  fi
+}
+
+# ---------- windows via the user's own keybinds ----------
+bind_find() {
+  # $1 = dispatcher name (move/resize/close/float/fullscreen/workspace...)
+  # $2 = optional key that the bind must use (Hyprland stores the target id in
+  #      "arg", so a direction is the bind's key, not the arg)
+  # $3 = optional submap filter: "" (main), or a name
+  # prints "combo|submap" for the first match
+  hyprctl -j binds | python3 -c '
+import json,sys
+disp = sys.argv[1]
+want_key = (sys.argv[2].lower() if len(sys.argv)>2 and sys.argv[2] else None)
+want_sub = (sys.argv[3] if len(sys.argv)>3 and sys.argv[3] != "*" else None)
+mods={1:"shift",4:"ctrl",8:"alt",64:"super",2:"caps",16:"mod2",32:"mod3",128:"mod5"}
+for b in json.load(sys.stdin):
+    d=str(b.get("dispatcher",""))
+    if not d.startswith("HL.Dispatcher(") or disp not in d: continue
+    if b.get("mouse"): continue
+    key=(b.get("key") or "").lower()
+    if not key: continue
+    if want_key and key != want_key: continue
+    sub=b.get("submap") or ""
+    if want_sub is not None and sub != want_sub: continue
+    names=[n for bit,n in mods.items() if b.get("modmask",0)&bit]
+    print("+".join(names+[key]) + "|" + sub)
+    break' "$1" "${2-}" "${3-}" 
+}
+
+submap_now() {
+  hyprctl submap 2>/dev/null | tr -d '"[:space:]'
+}
+
+enter_submap() {
+  local want="$1" line combo sub i=0
+  [ "$(submap_now)" = "$want" ] && return 0
+  # entry binds: a "submap" dispatcher bind sitting in the main submap
+  while read -r line; do
+    [ -z "$line" ] && continue
+    combo="${line%%|*}"
+    cmd_key "$combo" >/dev/null 2>&1
+    sleep 0.1
+    if [ "$(submap_now)" = "$want" ]; then return 0; fi
+    cmd_key escape >/dev/null 2>&1   # wrong submap: back out
+    sleep 0.05
+  done < <(hyprctl -j binds | python3 -c '
+import json,sys
+mods={1:"shift",4:"ctrl",8:"alt",64:"super",2:"caps",16:"mod2",32:"mod3",128:"mod5"}
+for b in json.load(sys.stdin):
+    d=str(b.get("dispatcher",""))
+    if b.get("mouse") or (b.get("submap") or ""): continue
+    if "HL.Dispatcher(submap" not in d: continue
+    key=(b.get("key") or "").lower()
+    if not key: continue
+    names=[n for bit,n in mods.items() if b.get("modmask",0)&bit]
+    print("+".join(names+[key]) + "|")')
+  return 1
+}
+
+cmd_win() {
+  local sub="${1:-}"; shift || true
+  need hyprctl
+  case "$sub" in
+    list|windows) cmd_windows ;;
+    here|active) cmd_active ;;
+    move)
+      local dir="${1:-left}" line combo
+      line=$(bind_find move "$dir" "")
+      combo="${line%%|*}"
+      [ -n "$combo" ] || die "no 'move $dir' keybind in your Hyprland config"
+      note "win move $dir -> key $combo"
+      cmd_key "$combo" ;;
+    resize)
+      local dir="${1:-right}" line combo sm
+      line=$(bind_find resize "$dir" "*")
+      combo="${line%%|*}"; sm="${line##*|}"
+      [ -n "$combo" ] || die "no 'resize $dir' keybind in your Hyprland config"
+      if [ -n "$sm" ] && [ "$sm" != "default" ]; then
+        enter_submap "$sm" || die "could not enter the '$sm' submap"
+        note "win resize $dir -> submap '$sm', key $combo"
+        cmd_key "$combo"
+        sleep 0.05; cmd_key escape
+      else
+        note "win resize $dir -> key $combo"
+        cmd_key "$combo"
+      fi ;;
+    close)
+      # Closing is destructive: the target must be named, and the focused
+      # window is re-checked right before the key goes out (moving the pointer
+      # can silently move focus when input:follow_mouse is on).
+      local want="${1:-}" line combo cur
+      [ "$want" = "--force" ] || [ -n "$want" ] \
+        || die "usage: win close CLASS_OR_TITLE  (refusing to close the focused window blind; --force overrides)"
+      cur=$(hyprctl -j activewindow | python3 -c '
+import json,sys
+c=json.load(sys.stdin)
+print((c.get("class") or "") + "\t" + (c.get("title") or ""))')
+      if [ "$want" != "--force" ]; then
+        python3 - "$want" "$cur" <<'PY' || exit 1
+import sys
+want, cur = sys.argv[1].lower(), sys.argv[2].lower()
+if want not in cur:
+    print(f"error: focused window is '{sys.argv[2]}' — refusing to close it\n"
+          f"       (asked for '{sys.argv[1]}'; focus it first with: win focus {sys.argv[1]})", file=sys.stderr)
+    sys.exit(1)
+PY
+      fi
+      line=$(bind_find close "" ""); combo="${line%%|*}"
+      [ -n "$combo" ] || combo=alt+F4
+      note "win close '${cur%%$'\t'*}' -> key $combo"
+      cmd_key "$combo" ;;
+    fullscreen)
+      local line combo; line=$(bind_find fullscreen "" "")
+      combo="${line%%|*}"
+      [ -n "$combo" ] || die "no fullscreen keybind found"
+      cmd_key "$combo" ;;
+    float)
+      local line combo; line=$(bind_find float "" "")
+      combo="${line%%|*}"
+      [ -n "$combo" ] || die "no float keybind found"
+      cmd_key "$combo" ;;
+    focus)
+      local target="${1:-}" i x y
+      [ -n "$target" ] || die "usage: win focus CLASS_OR_TITLE_SUBSTRING"
+      target="${target//\\/\\\\}"; target="${target//\"/\\\"}"
+      read -r i x y < <(hyprctl -j clients | python3 -c '
+import json,sys
+t=sys.argv[1].lower()
+for i,c in enumerate(json.load(sys.stdin)):
+    if t in (c.get("class") or "").lower() or t in (c.get("title") or "").lower():
+        cx,cy=c["at"]; w,h=c["size"]
+        print(i, cx+w//2, cy+12); break
+else: print("none 0 0")' "$target")
+      [ "$i" != "none" ] || die "no window matching '$target'"
+      note "win focus -> click window at $x,$y"
+      cmd_click left "$x" "$y" ;;
+    ws|workspace|send)
+      # Workspaces in this config are hl.dsp.focus({workspace=i}) /
+      # hl.dsp.window.move({workspace=i}), so hyprctl reports them as the
+      # "focus" and "move" dispatchers with the workspace number as the key.
+      local target="${1:-}" mode=switch line combo cur
+      [ "$sub" = "send" ] && mode=send
+      if [ -z "$target" ]; then
+        hyprctl activeworkspace -j | python3 -c '
+import json,sys
+w=json.load(sys.stdin)
+print("workspace: %s (%s)" % (w["name"], w["id"]))'
+        return
+      fi
+      if [ "$target" = "prev" ] || [ "$target" = "previous" ]; then
+        line=$(bind_find focus "tab" "")
+      else
+        case "$target" in
+          ''|*[!0-9]*) die "usage: win ws N|prev   (or win send N)" ;;
+        esac
+        line=$(hyprctl -j binds | python3 -c '
+import json,sys
+n=int(sys.argv[1]); mode=sys.argv[2]
+key=str(n % 10)                      # workspace 10 lives on the "0" key
+mods={1:"shift",4:"ctrl",8:"alt",64:"super",2:"caps",16:"mod2",32:"mod3",128:"mod5"}
+for b in json.load(sys.stdin):
+    if b.get("mouse") or (b.get("submap") or ""): continue
+    d=str(b.get("dispatcher",""))
+    if (b.get("key") or "") != key: continue
+    m=b.get("modmask",0)
+    if not (m & 64): continue            # must involve SUPER
+    if mode=="switch" and (m & 1): continue
+    if mode=="send" and not (m & 1): continue
+    if mode=="switch" and "focus" not in d: continue
+    if mode=="send" and "move" not in d: continue
+    names=[nm for bit,nm in mods.items() if m & bit]
+    print("+".join(names+[key]) + "|")
+    break' "$target" "$mode")
+      fi
+      combo="${line%%|*}"
+      [ -n "$combo" ] || die "no keybind for workspace $target in your Hyprland config"
+      note "win $sub $target -> key $combo"
+      cmd_key "$combo"
+      sleep 0.35
+      if [ "$sub" != "send" ] && [ "$target" != "prev" ]; then
+        cur=$(hyprctl activeworkspace -j | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])')
+        if [ "$cur" = "$target" ]; then note "now on workspace $cur"
+        else die "sent $combo but landed on workspace $cur, not $target (check conf/binds/workspaces.lua)"; fi
+      fi ;;
+    *) die "usage: win list|here|move DIR|resize DIR|focus NAME|close NAME|fullscreen|float|ws [N|prev]|send N" ;;
+  esac
+}
+
+# ---------- misc ----------
+cmd_launch() { [ $# -ge 1 ] || die "usage: launch CMD [ARGS...]"; setsid "$@" >/dev/null 2>&1 & sleep 0.2; printf 'launched: %s\n' "$*"; }
+
+cmd_doctor() {
+  printf 'session: %s / %s\n' "${XDG_SESSION_TYPE:-?}" "${XDG_CURRENT_DESKTOP:-?}"
+  for b in hyprctl grim slurp tesseract ydotool ydotoold python3; do
+    printf '%-10s %s\n' "$b" "$(command -v "$b" || echo MISSING)"
+  done
+  printf 'socket:   %s %s\n' "$YDOTOOL_SOCKET" "$([ -S "$YDOTOOL_SOCKET" ] && echo OK || echo MISSING)"
+  printf 'uinput:   %s writable=%s\n' "$(ls -l /dev/uinput 2>/dev/null | awk '{print $1,$3":"$4}')" "$([ -w /dev/uinput ] && echo yes || echo no)"
+  if command -v ydotool >/dev/null && [ -S "$YDOTOOL_SOCKET" ]; then
+    printf 'probe:    '; ydotool mousemove --absolute -x "$(hyprctl cursorpos | tr -d ' ' | cut -d, -f1)" -y "$(hyprctl cursorpos | tr -d ' ' | cut -d, -f2)" >/dev/null 2>&1 && echo "ydotool reachable" || echo "ydotool cannot reach ydotoold"
+  fi
+  printf 'absfactor: %s (from ~/.cache/desktop-control)\n' "$(factor_get)"
+  printf 'evdev:    %s\n' "$(python3 -c 'import evdev;print("python-evdev installed")' 2>/dev/null || echo 'not installed (scroll falls back to keys)')"
+}
+
+usage() { cat <<'EOF'
+desktop — look at the screen, then drive mouse and keyboard
+
+READ
+  windows                 all windows as JSON (class, title, at, size, workspace)
+  active                  focused window only
+  cursor                  current cursor position
+  monitors                monitor geometry
+  layers                  bars, panels and notification toasts (layer surfaces)
+  notify [BODY] [TITLE]   send a desktop notification through the daemon
+  shot [-w|-r|-g X,Y,W,H] [-o PATH]   screenshot (whole screen by default)
+  see  [-w|-r]            screenshot + OCR text (pass -w for the active window)
+
+MOUSE            (X Y in global layout coordinates)
+  move X Y                absolute cursor move (auto-scaled)
+  calibrate               re-measure the absolute coordinate factor
+  click [left|right|middle] [X Y]
+  double [left] [X Y]     triple [left] [X Y]
+  drag X1 Y1 X2 Y2        press, move in steps, release
+  scroll N                wheel, positive = down
+
+KEYBOARD
+  type "text"             literal text, newlines become Enter
+  key ctrl+shift+t        any combo: super ctrl alt shift + a-z 0-9 return
+                          tab esc space backspace delete up/down/left/right
+                          home end pageup pagedown f1-f12 comma dot minus ...
+
+WINDOWS  (replays your own Hyprland keybinds)
+  win list | win here
+  win move left|right|up|down      win resize left|right|up|down
+  win close CLASS_OR_TITLE         (refuses to close an unnamed window; --force)
+  win fullscreen | win float
+  win focus CLASS   (clicks the window: works even without a focus keybind)
+  win ws [N|prev]     switch workspace (default: report current)
+  win send N               send the focused window to workspace N
+
+OTHER
+  launch CMD [ARGS...]    start an app
+  doctor                  check dependencies and permissions
+EOF
+}
+
+case "${1:-}" in
+  windows) shift; cmd_windows "$@" ;;
+  active) shift; cmd_active "$@" ;;
+  cursor) shift; cmd_cursor "$@" ;;
+  monitors) shift; cmd_monitors "$@" ;;
+  layers) shift; cmd_layers "$@" ;;
+  notify) shift; cmd_notify "$@" ;;
+  shot) shift; cmd_shot "$@" ;;
+  see) shift; cmd_see "$@" ;;
+  move) shift; cmd_move "$@" ;;
+  click) shift; cmd_click "$@" ;;
+  double) shift; cmd_double "$@" ;;
+  triple) shift; cmd_triple "$@" ;;
+  drag) shift; cmd_drag "$@" ;;
+  scroll) shift; cmd_scroll "$@" ;;
+  calibrate) shift; cmd_calibrate "$@" ;;
+  type) shift; cmd_type "$@" ;;
+  key) shift; cmd_key "$@" ;;
+  win) shift; cmd_win "$@" ;;
+  launch) shift; cmd_launch "$@" ;;
+  doctor) shift; cmd_doctor "$@" ;;
+  ""|-h|--help|help) usage ;;
+  *) die "unknown command '$1' (try: $SELF help)" ;;
+esac

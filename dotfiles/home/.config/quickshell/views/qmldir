@@ -1,0 +1,14 @@
+ClockView ClockView.qml
+LauncherView LauncherView.qml
+ControlsView ControlsView.qml
+WallpaperView WallpaperView.qml
+RecorderView RecorderView.qml
+ClipboardView ClipboardView.qml
+PowerView PowerView.qml
+TrayView TrayView.qml
+WifiView WifiView.qml
+BluetoothView BluetoothView.qml
+ScreenshotView ScreenshotView.qml
+ScreensView ScreensView.qml
+HelpView HelpView.qml
+NotificationsView NotificationsView.qml

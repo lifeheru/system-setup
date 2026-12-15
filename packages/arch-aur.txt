@@ -1,0 +1,6 @@
+# AUR packages (built from source/binary PKGBUILDs with makepkg -si by install.sh).
+brave-bin
+localsend-bin
+hex-bin
+gephgui-wry-bin
+throne-bin

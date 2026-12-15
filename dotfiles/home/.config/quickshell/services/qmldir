@@ -1,0 +1,5 @@
+singleton Recorder Recorder.qml
+singleton Files Files.qml
+singleton Settings Settings.qml
+singleton Screens Screens.qml
+singleton Notifications Notifications.qml

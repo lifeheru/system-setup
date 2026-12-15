@@ -1,0 +1,16 @@
+// Zed settings
+//
+// The Apple theme family is generated from ~/.config/apple-theme/tokens.json.
+// Run ~/.config/apple-theme/apply.sh after changing the palette.
+{
+  "vim_mode": true,
+  "ui_font_family": "Inter",
+  "ui_font_size": 14,
+  "buffer_font_family": "JetBrains Mono",
+  "buffer_font_size": 15,
+  "theme": {
+    "mode": "dark",
+    "light": "Apple Light",
+    "dark": "Apple Dark"
+  },
+}

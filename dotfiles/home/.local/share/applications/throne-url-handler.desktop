@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Throne
+Icon=/home/heru/.local/share/Throne/throne.png
+Exec="/opt/Throne/Throne" %U
+MimeType=x-scheme-handler/throne;
+Terminal=false
+NoDisplay=true

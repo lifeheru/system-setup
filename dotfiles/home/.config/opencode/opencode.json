@@ -1,0 +1,29 @@
+{
+  "mcp": {
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [
+          "/home/heru/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "/home/heru",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {file:~/.config/opencode/secrets/github-token}"
+        }
+      }
+    }
+  },
+  "experimental": {
+    "mcp_apps": true
+  }
+}
