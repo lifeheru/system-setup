@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # User-level toolchains and tools installed by upstream installers / tarballs.
-# Shared by Debian testing and Arch Linux. Sourced by install.sh.
+# Sourced by install.sh.
 
 ensure_rust() {
     if [ ! -x "$HOME/.cargo/bin/rustc" ]; then
@@ -46,13 +46,8 @@ ensure_go() {
 
 ensure_corepack_shims() {
     if ! command -v corepack >/dev/null 2>&1; then
-        if [ "${DISTRO:-}" = "debian" ]; then
-            log "Installing corepack globally with npm (provides pnpm/yarn shims)..."
-            sudo npm install -g corepack
-        else
-            warn "corepack is not installed; install the Arch 'corepack' package."
-            return 0
-        fi
+        log "Installing corepack globally with npm (provides pnpm/yarn shims)..."
+        sudo npm install -g corepack
     fi
 
     if ! command -v pnpm >/dev/null 2>&1 || ! command -v yarn >/dev/null 2>&1; then

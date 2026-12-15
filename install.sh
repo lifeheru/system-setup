@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Reproduce the Hyprland + Quickshell desktop setup on Debian testing (forky/sid)
-# or Arch Linux.
+# Reproduce the Hyprland + Quickshell desktop setup on Debian testing (forky/sid).
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
@@ -17,13 +16,12 @@ usage() {
 Usage: ./install.sh [OPTIONS]
 
 Installs the full desktop setup (packages, third-party apps, user tools,
-dotfiles, wallpapers, system files and services) on Debian testing (forky/sid)
-or Arch Linux.
+dotfiles, wallpapers, system files and services) on Debian testing (forky/sid).
 
 Options:
   --dry-run         Show what would be done without changing anything.
-  --skip-packages   Skip native distro packages (Debian apt / Arch pacman).
-  --skip-apps       Skip third-party apps (repos, .deb, Flatpak, AUR).
+  --skip-packages   Skip native Debian packages (apt).
+  --skip-apps       Skip third-party apps (repos, .deb, Flatpak).
   --skip-userland   Skip user-level tools (Rust, Go, Zed, LuaLS, monid, ...).
   --skip-desktop    Skip dotfiles, wallpapers, system files and services.
   -h, --help        Show this help.
@@ -62,25 +60,20 @@ fi
 DISTRO=""
 case "${ID:-}" in
     debian) DISTRO="debian" ;;
-    arch)   DISTRO="arch" ;;
 esac
 if [ -z "$DISTRO" ]; then
     case "${ID_LIKE:-}" in
         *debian*) DISTRO="debian" ;;
-        *arch*)   DISTRO="arch" ;;
     esac
 fi
 if [ -z "$DISTRO" ]; then
-    die "Unsupported distribution: ${PRETTY_NAME:-unknown}. Supported: Debian testing (forky/sid) and Arch Linux."
+    die "Unsupported distribution: ${PRETTY_NAME:-unknown}. This installer only supports Debian testing (forky/sid)."
 fi
-export DISTRO
 
-if [ "$DISTRO" = "debian" ]; then
-    case "${VERSION_CODENAME:-${VERSION:-}}" in
-        forky|sid|testing) ;;
-        *) warn "Detected Debian '${VERSION_CODENAME:-${VERSION:-unknown}}'; this setup targets Debian testing (forky/sid). Continuing anyway." ;;
-    esac
-fi
+case "${VERSION_CODENAME:-${VERSION:-}}" in
+    forky|sid|testing) ;;
+    *) warn "Detected Debian '${VERSION_CODENAME:-${VERSION:-unknown}}'; this setup targets Debian testing (forky/sid). Continuing anyway." ;;
+esac
 if [ "$(uname -m)" != "x86_64" ]; then
     warn "This setup was captured on x86_64 (amd64); some pinned downloads may not match $(uname -m)."
 fi
@@ -92,10 +85,8 @@ export BACKUP_DIR
 cleanup() { rm -rf -- "$WORK_DIR"; }
 trap cleanup EXIT
 
-case "$DISTRO" in
-    debian) source "$SCRIPT_DIR/scripts/debian.sh" ;;
-    arch)   source "$SCRIPT_DIR/scripts/arch.sh" ;;
-esac
+# shellcheck source=scripts/debian.sh
+source "$SCRIPT_DIR/scripts/debian.sh"
 source "$SCRIPT_DIR/scripts/userland.sh"
 source "$SCRIPT_DIR/scripts/desktop.sh"
 
@@ -106,18 +97,18 @@ else
     sudo -v || die "sudo authentication failed."
 fi
 
-log "Detected ${PRETTY_NAME:-$DISTRO} (family: $DISTRO)"
+log "Detected ${PRETTY_NAME:-Debian}"
 
 if [ "$SKIP_PACKAGES" = 0 ]; then
     log "Stage 1/4: native packages"
-    if [ "$DISTRO" = "debian" ]; then debian_install_packages; else arch_install_packages; fi
+    debian_install_packages
 else
     log "Skipping stage 1/4: native packages"
 fi
 
 if [ "$SKIP_APPS" = 0 ]; then
     log "Stage 2/4: third-party applications"
-    if [ "$DISTRO" = "debian" ]; then debian_install_apps; else arch_install_apps; fi
+    debian_install_apps
 else
     log "Skipping stage 2/4: third-party applications"
 fi

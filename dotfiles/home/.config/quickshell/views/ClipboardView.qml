@@ -10,7 +10,6 @@
 //        remembers everything you copy
 //   cliphist                          lists / restores / deletes the history
 // So you need these installed:   cliphist  and  wl-clipboard
-//   Arch:    sudo pacman -S cliphist wl-clipboard
 //   Debian:  sudo apt install cliphist wl-clipboard
 //
 // Images are listed too (as "Image"), and can be copied back, but no

@@ -1,12 +1,12 @@
-# System setup — Hyprland + Quickshell (Debian testing / Arch Linux)
+# System setup — Hyprland + Quickshell (Debian testing)
 
 Private backup and reproducible installer for the desktop setup of this PC:
 Hyprland with a Lua config, a custom Quickshell "island" shell, the
 `apple-theme` palette generator, dotfiles, wallpapers, system files, and all
 installed tools/apps.
 
-The installer supports **Debian testing (forky/sid)** and **Arch Linux**
-(x86_64) and aims for the same resulting desktop on both.
+The installer targets **Debian testing (forky/sid)** on x86_64. It reproduces
+the original machine's desktop and apps.
 
 ## Quick start
 
@@ -24,20 +24,16 @@ Run as your normal user (not root) with `sudo` available. The script calls
 
 ### Prerequisites
 
-- **x86_64** machine (most pinned `.deb` downloads and the bundled binaries are
-  amd64). The hardware/firmware packages mirror the original Intel laptop; see
-  the notes below.
-- **Debian testing (forky/sid)** with `sudo` installed and your user allowed to
-  use it. A fresh minimal Debian testing install is enough; the installer adds
-  the Brave, Docker and Proton VPN apt repositories itself.
-- **Arch Linux** with the `base` and `linux`/`linux-firmware` packages installed
-  and a normal user that can run `sudo` (e.g. in `wheel` with `base-devel` or
-  `sudo` installed). `git`, `base-devel` and the AUR helper tooling are handled
-  by the installer (`makepkg` from `base-devel`, no separate AUR helper is
-  needed). No display manager is required.
+- **Debian testing (forky/sid)** on **x86_64** (pinned `.deb` downloads and
+  the bundled binaries are amd64), with `sudo` installed and your user allowed
+  to use it. A fresh minimal Debian testing install is enough; the installer
+  adds the Brave, Docker and Proton VPN apt repositories itself.
+- No display manager is required or configured.
 - About 5 GB of free disk space (desktop packages, third-party apps, Rust
   toolchain, Go, Zed, Docker images, and a few temporary downloads).
 - Network access during installation.
+- The hardware/firmware packages mirror the original Intel laptop; see the
+  notes below if you install on different hardware.
 
 Optional selective stages:
 
@@ -84,15 +80,12 @@ Optional selective stages:
 ## What is included
 
 ```
-install.sh                 main installer (Debian testing + Arch)
+install.sh                 main installer (Debian testing)
 packages/
   debian.txt               native Debian testing packages
-  arch.txt                 official Arch packages
-  arch-aur.txt             AUR packages
 scripts/
   lib.sh                   shared helpers (logging, sudo/download wrappers, backup)
   debian.sh                apt repos, third-party .deb/Flatpak apps
-  arch.sh                  pacman + AUR (makepkg) apps
   userland.sh              Rust, Go, Zed, LuaLS, monid, browse, amane, corepack
   desktop.sh               dotfiles, wallpapers, desktop entries, system files, services
   install_throne.py        non-interactive Throne installer (/opt/Throne)
@@ -122,7 +115,7 @@ assets/
   bin/browse               browse 0.4.0 binary -> ~/.local/bin/browse
   fonts/README.md          note about optional Apple fonts
 system/
-  apt/                     Brave + Docker apt .sources files (Debian)
+  apt/                     Brave + Docker apt .sources files
   etc/udev/rules.d/60-uinput-uaccess.rules
   etc/sysctl.d/30-brave.conf
 ```
@@ -132,48 +125,52 @@ The `dotfiles/home/.config` folders come from the curated `~/.config` git repo
 rewritten to the target user's `$HOME` at install time (hyprpaper/.wallpaper,
 Quickshell wallpaper view, opencode.json, browse settings, Throne URL handler).
 
-## Package mapping (Debian testing vs Arch Linux)
+## What gets installed
 
-| Component | Debian testing | Arch Linux |
-|---|---|---|
-| Desktop | `hyprland`, `hyprland-guiutils`, `hyprlock`, `hyprpaper`, `hyprpicker`, `hyprpolkitagent`, `hyprwayland-scanner`, `quickshell`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` (apt) | same names (official repos) + `xorg-xwayland` |
-| Terminal/CLI | `foot`, `fish`, `neovim`, `fastfetch`, `btop`, `hugo`, `just`, `python3`, `python3-evdev`, `nodejs`, `npm` | `foot`, `fish`, `neovim`, `fastfetch`, `btop`, `hugo`, `just`, `python`, `python-evdev`, `nodejs`, `npm`, `corepack` |
-| Brave | official Brave apt repo | AUR `brave-bin` |
-| Docker | official Docker apt repo (`docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`; suite `trixie`) | `docker`, `docker-buildx`, `docker-compose` |
-| Proton VPN | `protonvpn-stable-release` 1.0.10 + `proton-vpn-gnome-desktop`, `proton-vpn-daemon` | `proton-vpn-gtk-app`, `proton-vpn-daemon`, `proton-vpn-cli` |
-| GitHub CLI | GitHub release `.deb` 2.107.0 | `github-cli` 2.107.0 |
-| Obsidian 1.15.1 | GitHub release `.deb` | `obsidian` |
-| OpenCode Desktop 2.5.1 | GitHub release `.deb` | `opencode-desktop` |
-| LocalSend | GitHub release `.deb` 1.19.0 | AUR `localsend-bin` (1.19.1) |
-| Hex voice dictation 3.8.1 | anoma.ly `.deb` | AUR `hex-bin` 3.8.1 |
-| Geph 5.9.4 | official Flatpak bundle | AUR `gephgui-wry-bin` 5.9.4 |
-| Throne 1.4.6 | `scripts/install_throne.py` → `/opt/Throne` | AUR `throne-bin` 1.4.6 |
-| Zed | official `https://zed.dev/install.sh` → `~/.local/zed.app` | same |
-| lua-language-server 3.19.2 | GitHub release tarball → `~/.local/share/lua-language-server` + wrapper | same |
-| Rust | `rustup` stable (default profile + `rust-src`) | same |
-| Go 1.27.5 | tarball → `/usr/local/go` | same |
-| pnpm / yarn | `npm install -g corepack` (5 shims in `/usr/local/bin`) | `corepack` package + `corepack enable` |
-| monid CLI | `npm install --prefix ~/.local -g @monid-ai/cli` | same |
-| amane CLI | `cargo install --locked --git https://github.com/MystiaFin/amane.git amane-cli` | same |
-| browse 0.4.0 | bundled `assets/bin/browse` | same |
-| hyprscreenshot | bundled binary → `/usr/local/bin` | same |
-| Fonts | `fonts-font-awesome`, `fonts-inter`, `fonts-jetbrains-mono`, `fonts-noto-*` | `otf-font-awesome`, `inter-font`, `ttf-jetbrains-mono`, `noto-fonts*` |
+Native Debian testing packages come from `packages/debian.txt` (Hyprland,
+Quickshell, portals, terminal/CLI tools, PipeWire, NetworkManager, BlueZ,
+Wayland utilities, fonts, build dependencies, Intel graphics/firmware, GRUB).
+Third-party and user-level tools are installed by the scripts:
 
-Notes on small intentionally-versioned differences:
+| Component | Source on Debian testing |
+|---|---|
+| Desktop | `hyprland`, `hyprland-guiutils`, `hyprlock`, `hyprpaper`, `hyprpicker`, `hyprpolkitagent`, `hyprwayland-scanner`, `quickshell`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` (apt) |
+| Terminal/CLI | `foot`, `fish`, `neovim`, `fastfetch`, `btop`, `hugo`, `just`, `python3`, `python3-evdev`, `nodejs`, `npm` |
+| Brave | official Brave apt repo |
+| Docker | official Docker apt repo (`docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`; suite `trixie`) |
+| Proton VPN | `protonvpn-stable-release` 1.0.10 + `proton-vpn-gnome-desktop`, `proton-vpn-daemon` |
+| GitHub CLI | GitHub release `.deb` 2.107.0 |
+| Obsidian 1.15.1 | GitHub release `.deb` |
+| OpenCode Desktop 2.5.1 | GitHub release `.deb` |
+| LocalSend 1.19.0 | GitHub release `.deb` |
+| Hex voice dictation 3.8.1 | anoma.ly `.deb` |
+| Geph 5.9.4 | official Flatpak bundle (Flathub runtime) |
+| Throne 1.4.6 | `scripts/install_throne.py` → `/opt/Throne` |
+| Zed | official `https://zed.dev/install.sh` → `~/.local/zed.app` |
+| lua-language-server 3.19.2 | GitHub release tarball → `~/.local/share/lua-language-server` + wrapper |
+| Rust | `rustup` stable (default profile + `rust-src`) |
+| Go 1.27.5 | tarball → `/usr/local/go` |
+| pnpm / yarn | `npm install -g corepack` (5 shims in `/usr/local/bin`) |
+| monid CLI | `npm install --prefix ~/.local -g @monid-ai/cli` |
+| amane CLI | `cargo install --locked --git https://github.com/MystiaFin/amane.git amane-cli` |
+| browse 0.4.0 | bundled `assets/bin/browse` |
+| hyprscreenshot | bundled binary → `/usr/local/bin` |
+| Fonts | `fonts-font-awesome`, `fonts-inter`, `fonts-jetbrains-mono`, `fonts-noto-*` |
 
-- The original Debian machine had Geph **5.8.0** from a local `.deb` that is no
-  longer distributed; the Debian path installs the current official **5.9.4**
-  Flatpak bundle, and Arch installs the matching **5.9.4** AUR package.
-- LocalSend is 1.19.0 on Debian (pinned `.deb`) and 1.19.1 in AUR on Arch.
-- `just` was originally `cargo install just` on Debian; the installer uses the
-  distro package of the same version (1.59.0) on both distros.
-- Hardware/firmware packages (`intel-microcode`, `firmware-*`/`linux-firmware`,
-  Intel VA drivers, GRUB) mirror the original Intel laptop; remove or adjust
-  them on different hardware. The monitor layout lives in
-  `~/.config/hypr/conf/monitors.lua`.
+Notes:
+
+- The original machine had Geph **5.8.0** from a local `.deb` that is no longer
+  distributed; the installer uses the current official **5.9.4** Flatpak
+  bundle instead.
+- `just` was originally `cargo install just`; the installer uses the Debian
+  testing package of the same version (1.59.0).
+- Hardware/firmware packages (`intel-microcode`, `firmware-intel-graphics`,
+  `firmware-realtek`, `firmware-sof-signed`, Intel VA drivers, GRUB) mirror
+  the original Intel laptop; remove or adjust them on different hardware. The
+  monitor layout lives in `~/.config/hypr/conf/monitors.lua`.
 - The installer enables system services (`docker`, `containerd`,
-  `NetworkManager`, `bluetooth`, `avahi-daemon`, `udisks2`, `ssh`/`sshd`) and
-  user units (`hyprpaper`, `ydotool`, `mpris-proxy`, `foot-server`).
+  `NetworkManager`, `bluetooth`, `avahi-daemon`, `udisks2`, `ssh`) and user
+  units (`hyprpaper`, `ydotool`, `mpris-proxy`, `foot-server`).
 
 ## Deliberately excluded (secrets / personal data)
 

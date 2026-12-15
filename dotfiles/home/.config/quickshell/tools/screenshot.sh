@@ -14,7 +14,7 @@
 # Needs:  grim  (always)      slurp  (region)      wl-clipboard  (copying)
 #         jq    (window, and picking the right monitor with two screens)
 #         libnotify (notify-send, for the "saved" popup)
-#   Arch:  sudo pacman -S grim slurp wl-clipboard jq libnotify
+#   Debian: sudo apt install grim slurp wl-clipboard jq libnotify-bin
 
 mode="${1:-region}"
 delay="${2:-0}"

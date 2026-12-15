@@ -8,7 +8,7 @@
 #         slurp                 (only to pick a region)
 #         pactl (pipewire-pulse) for "system audio", jq to record the focused
 #         monitor on multi-monitor setups, notify-send for the "saved" popup.
-#   Arch:  sudo pacman -S wf-recorder slurp jq libnotify
+#   Debian: sudo apt install wf-recorder slurp jq libnotify-bin
 #
 # Videos go to ~/Videos/Recordings/recording-DATE-TIME.mp4
 #

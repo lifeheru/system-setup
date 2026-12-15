@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Dotfiles, wallpapers, desktop entries, system files and service enablement.
-# Shared by Debian testing and Arch Linux. Sourced by install.sh.
+# Sourced by install.sh.
 
 DOTFILES_DIR="$REPO_DIR/dotfiles/home"
 
@@ -91,41 +91,22 @@ install_wallpapers() {
 generate_brave_desktop_overrides() {
     # Brave's UI uses this flag to hide the debugger banner used by extensions
     # such as NoScript. Generate overrides from the installed desktop entries
-    # so the Exec path is right on both Debian and Arch.
+    # so the Exec path is right.
     log "Generating Brave desktop overrides (--silent-debugger-extension-api)..."
     local appdir="$HOME/.local/share/applications"
     local name src dst
-    local made_brave=0 made_com=0
     for name in brave-browser.desktop com.brave.Browser.desktop; do
         src="/usr/share/applications/$name"
         dst="$appdir/$name"
         [ -f "$src" ] || continue
         if is_dry; then
             printf '  [dry-run] generate %s from %s\n' "${dst#"$HOME"/}" "$src"
-            [ "$name" = "brave-browser.desktop" ] && made_brave=1
-            [ "$name" = "com.brave.Browser.desktop" ] && made_com=1
             continue
         fi
         backup_path "$dst"
         mkdir -p "$appdir"
         sed -E '/^Exec=/ s|^(Exec=[^ ]+)|\1 --silent-debugger-extension-api|' "$src" > "$dst"
-        [ "$name" = "brave-browser.desktop" ] && made_brave=1
-        [ "$name" = "com.brave.Browser.desktop" ] && made_com=1
     done
-    # Brave packaging on Arch only ships brave-browser.desktop, while on
-    # Debian there is also a NoDisplay com.brave.Browser.desktop used by the
-    # XDG portal. Create the portal-facing variant when it is missing.
-    if [ "$made_brave" = 1 ] && [ "$made_com" = 0 ]; then
-        if is_dry; then
-            printf '  [dry-run] generate .local/share/applications/com.brave.Browser.desktop (NoDisplay copy)\n'
-        elif [ -f "$appdir/brave-browser.desktop" ]; then
-            dst="$appdir/com.brave.Browser.desktop"
-            backup_path "$dst"
-            awk '{ print } /^Actions=/ && !done { print "NoDisplay=true"; done=1 }' \
-                "$appdir/brave-browser.desktop" > "$dst"
-            chmod 0644 "$dst"
-        fi
-    fi
     if ! is_dry && command -v update-desktop-database >/dev/null 2>&1; then
         update-desktop-database "$appdir" >/dev/null 2>&1 || true
     fi
@@ -148,11 +129,7 @@ install_system_files() {
 
 enable_services() {
     log "Enabling system services..."
-    local system_units=()
-    case "${DISTRO:-}" in
-        debian) system_units=(docker containerd NetworkManager bluetooth avahi-daemon udisks2 ssh) ;;
-        arch)   system_units=(docker containerd NetworkManager bluetooth avahi-daemon udisks2 sshd) ;;
-    esac
+    local system_units=(docker containerd NetworkManager bluetooth avahi-daemon udisks2 ssh)
     local u
     for u in "${system_units[@]}"; do
         if is_dry; then
