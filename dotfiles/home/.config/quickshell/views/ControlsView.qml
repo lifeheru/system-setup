@@ -19,8 +19,8 @@
 //
 // The row of round shortcut buttons at the bottom opens the other panels
 // (apps, files, clipboard, wallpaper, screenshot, record, screens, tray, keys,
-// theme, power), so nothing needs a keyboard shortcut: everything is reachable
-// with the pointer / touchpad.
+// theme, power) and the gear in the top row opens Settings, so nothing needs a
+// keyboard shortcut: everything is reachable with the pointer / touchpad.
 //
 // Keyboard: Tab moves between the tiles and sliders; Enter/Space toggles a
 // tile; Left/Right adjusts a slider; Escape closes.
@@ -122,10 +122,10 @@ Page {
         anchors.margins: 16
         spacing: 12
 
-        // Top row: time on the left, battery on the right.
+        // Top row: time on the left, battery and the Settings gear on the right.
         Item {
             width: parent.width
-            height: 20
+            height: 24
 
             Label {
                 anchors.left: parent.left
@@ -136,7 +136,8 @@ Page {
 
             Row {
                 visible: root.hasBattery
-                anchors.right: parent.right
+                anchors.right: settingsButton.left
+                anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
 
@@ -154,6 +155,41 @@ Page {
                     font.pixelSize: Theme.fsSmall
                     font.letterSpacing: 0.2
                 }
+            }
+
+            // Settings is a full-screen overlay, so close the island first.
+            Rectangle {
+                id: settingsButton
+                width: 24
+                height: 24
+                radius: 12
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                color: gearArea.containsMouse ? Theme.border : Theme.surfaceAlt
+                Behavior on color { ColorAnimation { duration: Theme.fadeMs } }
+                scale: gearArea.pressed ? 0.93 : 1
+                Behavior on scale { enabled: !Theme.reducedMotion; Spring { epsilon: 0.002 } }
+
+                Icon {
+                    anchors.centerIn: parent
+                    name: "settings"
+                    size: 14
+                    color: Theme.textSecondary
+                }
+
+                MouseArea {
+                    id: gearArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        root.closeRequested()
+                        Settings.openSettings()
+                    }
+                }
+
+                Accessible.role: Accessible.Button
+                Accessible.name: "Settings"
             }
         }
 
