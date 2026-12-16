@@ -247,6 +247,22 @@ the controls and keybinds.
 
 ## Updating an installed setup
 
+**First time only**, pull the updater itself into your existing checkout, then
+apply the new desktop files:
+
+```sh
+cd /path/to/system-setup
+git pull --ff-only origin main
+bash scripts/update.sh
+```
+
+That first update installs the `system-setup-update` command and wires it into
+**Settings → System**. From then on, open the Settings window with
+**Super + Shift + S**, choose **System**, click **Check for Updates**, then
+**Update Setup**. The updater opens a terminal so you can read its output and
+enter your sudo password when required. It also reapplies committed local
+changes when your checkout is already in sync with GitHub.
+
 The installer is for a fresh install or full reconstruction. For an existing
 checkout, use the update script instead:
 
