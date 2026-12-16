@@ -229,7 +229,9 @@ Page {
             if (dev) root.expanded = (root.expanded === dev.address) ? "" : dev.address
         }
         Keys.onEscapePressed: (event) => {
-            if (root.expanded !== "") { root.expanded = ""; event.accepted = true }
+            if (root.expanded !== "") root.expanded = ""
+            else root.closeRequested()
+            event.accepted = true
         }
         // No arrow keys (60% keyboards)? Ctrl + J / K, or Ctrl + N / P, also move.
         Keys.onPressed: (event) => {
