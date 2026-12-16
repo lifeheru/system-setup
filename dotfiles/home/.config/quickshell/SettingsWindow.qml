@@ -650,7 +650,32 @@ PanelWindow {
                             visible: root.page === "system"
                             width: parent.width
                             spacing: 14
-                            Label { text: "Maintain your desktop and regenerate its shared theme."; color: Theme.textSecondary; font.pixelSize: 12; wrapMode: Text.WordWrap }
+                            Label { text: "Check and apply GitHub updates without repeating the full installer. A terminal shows the update log and any password prompts."; color: Theme.textSecondary; font.pixelSize: 12; wrapMode: Text.WordWrap }
+
+                            Rectangle {
+                                width: 196; height: 40; radius: 12; color: Theme.surfaceAlt
+                                Label { anchors.centerIn: parent; text: "Check for Updates"; font.weight: Font.DemiBold; font.pixelSize: 12 }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: Quickshell.execDetached([
+                                        "foot", "-e", "bash", "-lc",
+                                        "export PATH=\"$HOME/.local/bin:$PATH\"; system-setup-update --check; printf '\\nPress Enter to close...'; read -r"
+                                    ])
+                                }
+                            }
+                            Rectangle {
+                                width: 196; height: 40; radius: 12; color: Theme.accentFill
+                                Label { anchors.centerIn: parent; text: "Update Setup"; color: Theme.accentText; font.weight: Font.DemiBold; font.pixelSize: 12 }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: Quickshell.execDetached([
+                                        "foot", "-e", "bash", "-lc",
+                                        "export PATH=\"$HOME/.local/bin:$PATH\"; system-setup-update; printf '\\nPress Enter to close...'; read -r"
+                                    ])
+                                }
+                            }
 
                             Rectangle {
                                 width: 176; height: 40; radius: 12; color: Theme.surfaceAlt
@@ -662,7 +687,7 @@ PanelWindow {
                                 Label { anchors.centerIn: parent; text: "Apply Theme"; color: Theme.accentText; font.weight: Font.DemiBold; font.pixelSize: 12 }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Quickshell.execDetached(["sh", "-c", "~/.config/apple-theme/apply.sh --reload"]) } }
                             }
-                            Label { text: "To update from GitHub, run bash scripts/update.sh in your system-setup checkout. Use --full after changing package or app definitions."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                            Label { text: "Use the terminal updater with --full after changing package or app definitions. You can also run bash scripts/update.sh from your setup checkout."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
                         }
                     }
                 }
