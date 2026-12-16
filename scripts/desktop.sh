@@ -243,21 +243,27 @@ EOF
 }
 
 install_desktop() {
+    # Install the updater first. A later sudo/auth failure must not leave the
+    # Settings update buttons without their launcher.
+    install_update_launcher
+
     install_dotfiles
     install_fonts
     install_wallpapers
     generate_brave_desktop_overrides
-    install_sddm
-    install_system_files
-    enable_services
-    install_update_launcher
 
-    # Generate every themed config from the committed Skyglass token source.
-    # This also keeps fresh installs in sync with the selected palette.
+    # Generate every themed config from the committed Skyglass token source
+    # before the sudo stages, so a blocked SDDM/system update cannot leave the
+    # installed palette stale. This also applies the selected palette.
     local theme_apply="$HOME/.config/apple-theme/apply.sh"
     if ! is_dry && [ -x "$theme_apply" ]; then
         "$theme_apply" || warn "Could not regenerate the desktop theme."
     fi
+
+    install_sddm
+    install_system_files
+    enable_services
+
     if ! is_dry && [ -d "$BACKUP_DIR" ]; then
         log "Backup of replaced files: $BACKUP_DIR"
     fi
