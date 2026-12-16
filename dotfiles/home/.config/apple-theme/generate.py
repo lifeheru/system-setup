@@ -84,10 +84,9 @@ def qml_theme(t: dict) -> str:
 // spring in the island comes from here, so the shell cannot drift from the
 // rest of the desktop (GTK, foot, Zed, Neovim and btop read the same tokens).
 //
-// Design: Apple Human Interface Guidelines. Solid surfaces (no glass in the
-// content layer), Apple system blue, semantic colour names only, Inter for
-// interface text and JetBrains Mono for code. San Francisco is not used for
-// licensing reasons; Inter is the open metric-compatible substitute.
+// Design: Skyglass — Azure Reverie. Near-black floating surfaces, a cobalt-sky
+// palette and periwinkle-blue focus accents; Inter for interface text and
+// JetBrains Mono for code. The same tokens are shared by every desktop app.
 
 pragma Singleton
 
@@ -154,9 +153,8 @@ def hypr_appearance(t: dict) -> str:
     return f'''{HEADER_HASH}
 -- appearance.lua  -  gaps, borders, rounding, shadow.
 --
--- Matches the shell: solid Apple grey surfaces, a thin focus edge in system
--- blue, no blur. The accent edge is the desktop translation of the macOS
--- keyboard-focus ring; inactive windows keep a neutral hairline.
+-- Matches Skyglass: deep navy surfaces, a thin sky-blue focus edge, and no
+-- blur. Inactive windows keep a quiet blue-grey hairline.
 
 hl.config({{
     general = {{
@@ -202,7 +200,7 @@ def hyprlock(t: dict) -> str:
     muted = d["textSecondary"].lstrip("#").lower()
     return f'''{HEADER_HASH}
 # hyprlock.conf  -  the lock screen. SUPER+SHIFT+L.
-# Apple-style: blurred desktop, centred clock, one rounded password field.
+# Skyglass: blurred desktop, centred clock, one rounded password field.
 
 $font = {t["font"]["sans"]}
 
