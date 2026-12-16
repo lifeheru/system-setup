@@ -35,6 +35,7 @@ PanelWindow {
         { id: "system", label: "System", icon: "monitor-cog" }
     ]
     property string page: "island"
+    property string searchQuery: ""
 
     IpcHandler {
         target: "settings"
@@ -101,7 +102,26 @@ PanelWindow {
                             anchors.leftMargin: 12
                             spacing: 8
                             Icon { anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 15; color: Theme.textSecondary }
-                            Label { anchors.verticalCenter: parent.verticalCenter; text: "Search Settings"; color: Theme.textSecondary; font.pixelSize: 12 }
+                            TextInput {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 46
+                                color: Theme.textPrimary
+                                selectionColor: Theme.accentFill
+                                selectedTextColor: Theme.accentText
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                text: root.searchQuery
+                                onTextChanged: root.searchQuery = text
+                                Keys.onEscapePressed: { root.searchQuery = ""; focus = false }
+                            }
+                            Label {
+                                anchors.verticalCenter: parent.verticalCenter
+                                x: 35
+                                text: "Search Settings"
+                                color: Theme.textSecondary
+                                font.pixelSize: 12
+                                visible: root.searchQuery === ""
+                            }
                         }
                     }
 
@@ -109,7 +129,7 @@ PanelWindow {
                         width: parent.width
                         spacing: 4
                         Repeater {
-                            model: root.sections
+                            model: root.sections.filter(section => section.label.toLowerCase().includes(root.searchQuery.trim().toLowerCase()))
                             delegate: Rectangle {
                                 required property var modelData
                                 required property int index
@@ -303,7 +323,7 @@ PanelWindow {
                                     width: parent.width
                                     Label { text: "Expanded height"; font.weight: Font.Medium }
                                     Item { width: 1; height: 1 }
-                                    Label { text: Settings.get("islandExpandedHeight", 388) + " px"; color: Theme.textSecondary; font.pixelSize: 11 }
+                                    Label { text: Settings.get("islandExpandedHeight", 450) + " px"; color: Theme.textSecondary; font.pixelSize: 11 }
                                 }
                                 SliderBar {
                                     width: parent.width
@@ -331,7 +351,7 @@ PanelWindow {
                                 }
                             }
 
-                            Label { text: "Changes to island dimensions apply as soon as the island is next resized."; color: Theme.textTertiary; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                            Label { text: "Island dimensions update live as you move these controls."; color: Theme.textTertiary; font.pixelSize: 10; wrapMode: Text.WordWrap }
                         }
 
                         // MEDIA
