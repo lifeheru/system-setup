@@ -22,30 +22,30 @@ Singleton {
     property bool dark: true
 
     // ---- Colours ----------------------------------------------------------
-    readonly property color background:       dark ? "#000000" : "#F2F2F7"
-    readonly property color surface:          dark ? "#1C1C1E" : "#FFFFFF"
-    readonly property color surfaceAlt:       dark ? "#2C2C2E" : "#EBEBED"
+    readonly property color background:       dark ? "#050A18" : "#EFF5FF"
+    readonly property color surface:          dark ? "#0A1020" : "#FFFFFF"
+    readonly property color surfaceAlt:       dark ? "#111B30" : "#E6EFFB"
     readonly property color surfaceRaised:    dark ? "#1C1C1E" : "#FFFFFF"
 
     readonly property color textPrimary:      dark ? "#FFFFFF" : "#000000"
-    readonly property color textSecondary:    dark ? "#98989F" : "#66666D"
-    readonly property color textTertiary:     dark ? "#6C6C72" : "#AEAEB2"
+    readonly property color textSecondary:    dark ? "#A7B8D2" : "#5B6F8D"
+    readonly property color textTertiary:     dark ? "#6F84A3" : "#8A9BB5"
 
-    readonly property color accent:           dark ? "#0A84FF" : "#007AFF"
-    readonly property color accentFill:       dark ? "#0974DF" : "#0071EC"
-    readonly property color accentHover:      dark ? "#0A6FE3" : "#0062CE"
-    readonly property color accentText:       dark ? "#FFFFFF" : "#FFFFFF"
-    readonly property color accentReadable:   dark ? "#3F9EFF" : "#0062CE"
+    readonly property color accent:           dark ? "#8AB4FF" : "#356FE2"
+    readonly property color accentFill:       dark ? "#7CA8FF" : "#356FE2"
+    readonly property color accentHover:      dark ? "#6E99F3" : "#2459C7"
+    readonly property color accentText:       dark ? "#F7FAFF" : "#FFFFFF"
+    readonly property color accentReadable:   dark ? "#A8CAFF" : "#2459C7"
 
-    readonly property color border:           dark ? "#3E3E42" : "#C6C6C8"
-    readonly property color separator:        dark ? "#333336" : "#D8D8DC"
-    readonly property color fill:             dark ? "#323236" : "#E5E5EA"
+    readonly property color border:           dark ? "#263653" : "#C2D1E8"
+    readonly property color separator:        dark ? "#1D2B44" : "#D8E3F2"
+    readonly property color fill:             dark ? "#18263D" : "#E2EAF6"
 
-    readonly property color success:          dark ? "#30D158" : "#0F7A2E"
-    readonly property color warning:          dark ? "#FF9F0A" : "#B25000"
-    readonly property color danger:           dark ? "#FF453A" : "#D70015"
-    readonly property color dangerFill:       dark ? "#C7362D" : "#D70015"
-    readonly property color dangerText:       dark ? "#FF6961" : "#D70015"
+    readonly property color success:          dark ? "#70DEC4" : "#167C66"
+    readonly property color warning:          dark ? "#FFD27A" : "#995A00"
+    readonly property color danger:           dark ? "#FF7389" : "#B52D4E"
+    readonly property color dangerFill:       dark ? "#B73B55" : "#B52D4E"
+    readonly property color dangerText:       dark ? "#FF9BAA" : "#B52D4E"
 
     // ---- Shape ------------------------------------------------------------
     readonly property int radiusSm: 10
