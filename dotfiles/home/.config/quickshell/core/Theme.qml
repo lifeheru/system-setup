@@ -6,8 +6,8 @@
 // spring in the island comes from here, so the shell cannot drift from the
 // rest of the desktop (GTK, foot, Zed, Neovim and btop read the same tokens).
 //
-// Design: Apple Human Interface Guidelines. Solid surfaces (no glass in the
-// content layer), Apple system blue, semantic colour names only, Inter for
+// Design: Skyglass — Azure Reverie. Midnight surfaces and cobalt-sky accents in the
+// content layer), cloud-white text and semantic colour names, Inter for
 // interface text and JetBrains Mono for code. San Francisco is not used for
 // licensing reasons; Inter is the open metric-compatible substitute.
 
