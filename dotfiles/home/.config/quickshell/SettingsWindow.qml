@@ -2,6 +2,7 @@
 // Open with: qs ipc call settings open  (Super + Shift + S)
 
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import "core"

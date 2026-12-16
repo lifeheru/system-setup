@@ -1,4 +1,5 @@
 ClockView ClockView.qml
+CalendarView CalendarView.qml
 LauncherView LauncherView.qml
 ControlsView ControlsView.qml
 WallpaperView WallpaperView.qml
