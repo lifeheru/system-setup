@@ -66,6 +66,7 @@ PanelWindow {
     readonly property var sizes: ({
         idle:       Qt.size(Settings.get("islandCollapsedWidth", 112), Settings.get("islandBarHeight", 34)),
         controls:   Qt.size(380, Settings.get("islandExpandedHeight", 450)),
+        calendar:   Qt.size(320, 360),
         launcher:   Qt.size(520, 380),
         clipboard:  Qt.size(480, 380),
         wallpapers: Qt.size(760, 210),
@@ -92,6 +93,7 @@ PanelWindow {
         else if (mode === "clipboard")  Qt.callLater(() => clipboardView.grabFocus())
         else if (mode === "recorder")   Qt.callLater(() => recorderView.forceActiveFocus())
         else if (mode === "power")      Qt.callLater(() => powerView.grabFocus())
+        else if (mode === "calendar")   Qt.callLater(() => calendarView.grabFocus())
         else if (mode === "wifi")       Qt.callLater(() => wifiView.grabFocus())
         else if (mode === "bluetooth")  Qt.callLater(() => bluetoothView.grabFocus())
         else if (mode === "screenshot") Qt.callLater(() => screenshotView.forceActiveFocus())
@@ -214,6 +216,17 @@ PanelWindow {
             onClicked: brain.toggle("controls")        // left click
             onRightClicked: brain.toggle("launcher")   // right click
             onMiddleClicked: brain.toggle("tray")      // middle click
+        }
+
+        CalendarView {
+            id: calendarView
+            active: root.mode === "calendar"
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            width: root.sizes.calendar.width
+            height: root.sizes.calendar.height
+
+            onCloseRequested: brain.close()
         }
 
         ControlsView {
