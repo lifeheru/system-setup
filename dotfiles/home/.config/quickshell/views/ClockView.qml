@@ -27,7 +27,7 @@ Page {
     // Minutes precision = it only wakes up once a minute (saves battery).
     SystemClock {
         id: clock
-        precision: SystemClock.Minutes
+        precision: Settings.get("clockShowSeconds", false) ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     // While a screen recording runs, the pill shows a red dot and the elapsed
@@ -53,7 +53,7 @@ Page {
                 : Recorder.phase === "selecting" ? "Select..."
                 : Recorder.phase === "starting"  ? "Starting..."
                 : Recorder.phase === "stopping"  ? "Saving..."
-                : Qt.formatDateTime(clock.date, "HH:mm")
+                : Qt.formatDateTime(clock.date, Settings.get("clock24h", true)\n                    ? (Settings.get("clockShowSeconds", false) ? "HH:mm:ss" : "HH:mm")\n                    : (Settings.get("clockShowSeconds", false) ? "h:mm:ss AP" : "h:mm AP"))
 
             font.pixelSize: Theme.fsTitle
             font.weight: Font.Medium
