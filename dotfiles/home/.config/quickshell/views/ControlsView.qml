@@ -179,6 +179,21 @@ Page {
 
             Tile {
                 width: (parent.width - parent.spacing) / 2
+                title: "Focus"
+                subtitle: Notifications.dnd ? "On · Do Not Disturb" : "Off"
+                icon: Notifications.dnd ? "moon-star" : "moon"
+                on: Notifications.dnd
+                onClicked: Notifications.toggleDnd()
+            }
+        }
+
+        // Focus / do-not-disturb and Night Light, matching the quick tiles.
+        Row {
+            width: parent.width
+            spacing: 10
+
+            Tile {
+                width: (parent.width - parent.spacing) / 2
                 title: "Bluetooth"
                 subtitle: !root.adapter ? "Unavailable"
                                         : root.adapter.enabled ? "On" : "Off"
@@ -190,21 +205,6 @@ Page {
                     if (root.adapter) root.adapter.enabled = !root.adapter.enabled
                 }
                 onDetailsRequested: root.openRequested("bluetooth")
-            }
-        }
-
-        // Focus / do-not-disturb and Night Light, matching the quick tiles.
-        Row {
-            width: parent.width
-            spacing: 10
-
-            Tile {
-                width: (parent.width - parent.spacing) / 2
-                title: "Focus"
-                subtitle: Notifications.dnd ? "On · Do Not Disturb" : "Off"
-                icon: Notifications.dnd ? "moon-star" : "moon"
-                on: Notifications.dnd
-                onClicked: Notifications.toggleDnd()
             }
 
             Tile {
