@@ -123,6 +123,7 @@ ydotool
 wtype
 playerctl
 brightnessctl
+wlsunset
 libnotify-bin
 
 # --- Media / OCR ------------------------------------------------------------
