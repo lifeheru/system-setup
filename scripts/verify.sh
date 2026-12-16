@@ -80,6 +80,7 @@ check_any ydotool ydotool
 check_any wtype wtype
 check_any playerctl playerctl
 check_any brightnessctl brightnessctl
+check_any wlsunset wlsunset
 check_any nmcli nmcli
 check_any bluetoothctl bluetoothctl
 check_any wpctl wpctl
