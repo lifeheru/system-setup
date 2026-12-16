@@ -71,7 +71,7 @@ Singleton {
 
     // ---- Motion -----------------------------------------------------------
     // Reduced motion: sizes snap, only quick fades remain.
-    readonly property bool reducedMotion: false
+    property bool reducedMotion: false
     readonly property real springStiffness: 3.0
     readonly property real springDamping:   0.8
     readonly property int fadeMs: 150
