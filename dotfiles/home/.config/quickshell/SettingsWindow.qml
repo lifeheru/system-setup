@@ -70,7 +70,8 @@ PanelWindow {
 
         MouseArea {
             anchors.fill: parent
-            acceptedButtons: Qt.NoButton
+            acceptedButtons: Qt.AllButtons
+            onClicked: mouse => { mouse.accepted = true }
         }
 
         Row {
@@ -145,7 +146,6 @@ PanelWindow {
                         }
                     }
 
-                    Item { width: 1; height: 1; Layout.fillHeight: true }
 
                     Rectangle {
                         width: parent.width
