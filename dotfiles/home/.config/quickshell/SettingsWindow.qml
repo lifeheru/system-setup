@@ -678,6 +678,19 @@ PanelWindow {
                             }
 
                             Rectangle {
+                                width: 220; height: 40; radius: 12; color: Theme.surfaceAlt
+                                Label { anchors.centerIn: parent; text: "Full Update · Packages & Apps"; font.weight: Font.DemiBold; font.pixelSize: 12 }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: Quickshell.execDetached([
+                                        "foot", "-e", "bash", "-lc",
+                                        "export PATH=\"$HOME/.local/bin:$PATH\"; system-setup-update --full; printf '\\nPress Enter to close...'; read -r"
+                                    ])
+                                }
+                            }
+
+                            Rectangle {
                                 width: 176; height: 40; radius: 12; color: Theme.surfaceAlt
                                 Label { anchors.centerIn: parent; text: "Restart QuickShell"; font.weight: Font.DemiBold; font.pixelSize: 12 }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Quickshell.execDetached(["sh", "-c", "sleep 0.3; ~/.config/quickshell/tools/restart.sh"]) }
