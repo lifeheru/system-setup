@@ -123,3 +123,10 @@ manual 06:00–18:00 day schedule that can be changed in ControlsView.qml.
 The Appearance page includes a searchable palette picker for Skyglass, Ariadne,
 Catppuccin, Everblush, Everforest and Gruvbox. Selecting one regenerates the
 colors across supported apps and stores the choice outside the setup checkout.
+
+In **Settings → System**, **Check for Updates** reports pending GitHub
+commits and **Update Setup** applies the latest desktop configuration in a
+terminal. The first time, update your checkout and run
+`bash scripts/update.sh` once so the update launcher is installed. Use
+`bash scripts/update.sh --full` when package, app or userland installer
+definitions changed.
