@@ -133,7 +133,7 @@ Singleton {{
 
     // ---- Motion -----------------------------------------------------------
     // Reduced motion: sizes snap, only quick fades remain.
-    readonly property bool reducedMotion: {str(m["reduced"]).lower()}
+    property bool reducedMotion: {str(m["reduced"]).lower()}
     readonly property real springStiffness: {m["springStiffness"]}
     readonly property real springDamping:   {m["springDamping"]}
     readonly property int fadeMs: {m["fadeMs"]}
