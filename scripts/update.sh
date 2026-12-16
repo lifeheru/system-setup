@@ -95,26 +95,41 @@ if (( ahead > 0 && behind > 0 )); then
     die "Local and upstream branches have diverged. Reconcile them manually; this updater never rebases or force-pushes."
 fi
 
-if (( behind > 0 )); then
-    if (( DRY_RUN )); then
+# Handle preview mode before any merge or installer invocation. In particular,
+# --dry-run --full must never fall through to a real install when Git is current.
+if (( DRY_RUN )); then
+    if (( behind > 0 )); then
         log "DRY RUN: would fast-forward $branch by $behind commit(s)."
-        if (( FULL )); then
-            log "DRY RUN: would run install.sh --dry-run (all stages)."
-            "$ROOT/install.sh" --dry-run
-        else
-            log "DRY RUN: would refresh only desktop files and system configuration."
-            "$ROOT/install.sh" --dry-run --skip-packages --skip-apps --skip-userland
-        fi
-        exit 0
+    elif (( ahead > 0 )); then
+        log "No GitHub commits are pending; local branch is $ahead commit(s) ahead."
+    else
+        log "The checkout is already up to date with $upstream."
     fi
 
+    if (( FULL )); then
+        log "DRY RUN: previewing all installer stages."
+        bash "$ROOT/install.sh" --dry-run
+    elif (( behind > 0 )); then
+        log "DRY RUN: previewing the desktop refresh stage."
+        bash "$ROOT/install.sh" --dry-run --skip-packages --skip-apps --skip-userland
+    else
+        log "No setup changes to apply."
+    fi
+    exit 0
+fi
+
+if (( behind > 0 )); then
     git -C "$ROOT" merge-base --is-ancestor HEAD "$upstream" ||
         die "The update is not a fast-forward. No merge was attempted."
     log "Fast-forwarding to $upstream..."
     git -C "$ROOT" merge --ff-only "$upstream"
 else
     if (( ! FULL )); then
-        log "Already up to date. Use --full to rerun all installer stages anyway."
+        if (( ahead > 0 )); then
+            log "No GitHub updates. Local branch is $ahead commit(s) ahead; nothing was changed."
+        else
+            log "Already up to date. Use --full to rerun all installer stages anyway."
+        fi
         exit 0
     fi
     log "No Git changes; rerunning all installer stages as requested."
