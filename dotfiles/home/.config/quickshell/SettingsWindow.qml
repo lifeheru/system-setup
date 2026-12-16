@@ -660,7 +660,7 @@ PanelWindow {
                             Rectangle {
                                 width: 132; height: 40; radius: 12; color: Theme.accentFill
                                 Label { anchors.centerIn: parent; text: "Lock Now"; color: Theme.accentText; font.weight: Font.DemiBold; font.pixelSize: 12 }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Quickshell.execDetached(["hyprlock"]) }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Settings.closeSettings(); Quickshell.execDetached(["hyprlock"]) } }
                             }
                         }
 
@@ -677,10 +677,13 @@ PanelWindow {
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: Quickshell.execDetached([
-                                        "foot", "-e", "bash", "-lc",
-                                        "export PATH=\"$HOME/.local/bin:$PATH\"; system-setup-update --check; printf '\\nPress Enter to close...'; read -r"
-                                    ])
+                                    onClicked: {
+                                        Settings.closeSettings()
+                                        Quickshell.execDetached([
+                                            "foot", "-e", "bash", "-lc",
+                                            "export PATH=\"$HOME/.local/bin:$PATH\"; system-setup-update --check; printf '\\nPress Enter to close...'; read -r"
+                                        ])
+                                    }
                                 }
                             }
                             Rectangle {
@@ -689,10 +692,13 @@ PanelWindow {
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: Quickshell.execDetached([
-                                        "foot", "-e", "bash", "-lc",
-                                        "export PATH=\"$HOME/.local/bin:$PATH\"; system-setup-update; printf '\\nPress Enter to close...'; read -r"
-                                    ])
+                                    onClicked: {
+                                        Settings.closeSettings()
+                                        Quickshell.execDetached([
+                                            "foot", "-e", "bash", "-lc",
+                                            "export PATH=\"$HOME/.local/bin:$PATH\"; system-setup-update; printf '\\nPress Enter to close...'; read -r"
+                                        ])
+                                    }
                                 }
                             }
 
@@ -702,10 +708,13 @@ PanelWindow {
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: Quickshell.execDetached([
-                                        "foot", "-e", "bash", "-lc",
-                                        "export PATH=\"$HOME/.local/bin:$PATH\"; system-setup-update --full; printf '\\nPress Enter to close...'; read -r"
-                                    ])
+                                    onClicked: {
+                                        Settings.closeSettings()
+                                        Quickshell.execDetached([
+                                            "foot", "-e", "bash", "-lc",
+                                            "export PATH=\"$HOME/.local/bin:$PATH\"; system-setup-update --full; printf '\\nPress Enter to close...'; read -r"
+                                        ])
+                                    }
                                 }
                             }
 
