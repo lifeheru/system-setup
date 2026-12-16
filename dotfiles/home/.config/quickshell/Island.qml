@@ -65,7 +65,7 @@ PanelWindow {
 
     readonly property var sizes: ({
         idle:       Qt.size(Settings.get("islandCollapsedWidth", 112), Settings.get("islandBarHeight", 34)),
-        controls:   Qt.size(380, Settings.get("islandExpandedHeight", 450)),
+        controls:   Qt.size(380, Settings.get("islandExpandedHeight", 510)),
         calendar:   Qt.size(320, 360),
         launcher:   Qt.size(520, 380),
         clipboard:  Qt.size(480, 380),
@@ -114,7 +114,7 @@ PanelWindow {
 
     anchors.top: true                 // top edge only -> centered horizontally
     implicitWidth: 790                // big enough for the largest mode
-    implicitHeight: 440
+    implicitHeight: 560               // tallest mode + edge gap, so nothing clips
     color: "transparent"
 
     // Reserve space like a bar: 8px gap + 34px pill + 8px gap = 50px.

@@ -48,6 +48,13 @@ PanelWindow {
         { id: "gruvbox", label: "Gruvbox", detail: "Retro amber · warm charcoal", colors: ["#1D2021", "#3C3836", "#83A598", "#FABD2F", "#B8BB26"] }
     ]
 
+    readonly property var activePalette: {
+        const id = Settings.get("palette", "skyglass")
+        for (let i = 0; i < palettes.length; ++i)
+            if (palettes[i].id === id) return palettes[i]
+        return palettes[0]
+    }
+
     IpcHandler {
         target: "settings"
         function open(): void { Settings.openSettings() }
@@ -62,6 +69,8 @@ PanelWindow {
         id: backdrop
         anchors.fill: parent
         color: "#B8000715"
+        focus: Settings.settingsOpen
+        Keys.onEscapePressed: Settings.closeSettings()
 
         MouseArea {
             anchors.fill: parent
@@ -108,11 +117,9 @@ PanelWindow {
                         height: 42
                         radius: 12
                         color: Theme.surfaceAlt
-                        Row {
+                        Item {
                             anchors.fill: parent
-                            anchors.leftMargin: 12
-                            spacing: 8
-                            Icon { anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 15; color: Theme.textSecondary }
+                            Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 15; color: Theme.textSecondary }
                             TextInput {
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.left: parent.left
@@ -196,10 +203,21 @@ PanelWindow {
                                 Icon { anchors.centerIn: parent; name: "sun-moon"; size: 17; color: Theme.accentText }
                             }
                             Column {
+                                width: parent.width - 48
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 2
-                                Label { text: "SKYGLASS"; font.pixelSize: 10; font.weight: Font.Bold; color: Theme.textPrimary }
-                                Label { text: "Azure Reverie"; font.pixelSize: 10; color: Theme.textSecondary }
+                                Label {
+                                    width: parent.width
+                                    text: root.activePalette.label.split(" — ")[0].toUpperCase()
+                                    elide: Text.ElideRight
+                                    font.pixelSize: 10; font.weight: Font.Bold; color: Theme.textPrimary
+                                }
+                                Label {
+                                    width: parent.width
+                                    text: root.activePalette.label.split(" — ")[1] || root.activePalette.detail
+                                    elide: Text.ElideRight
+                                    font.pixelSize: 10; color: Theme.textSecondary
+                                }
                             }
                         }
                     }
@@ -232,7 +250,7 @@ PanelWindow {
                             font.weight: Font.DemiBold
                         }
                         Label {
-                            text: "Skyglass  /  Azure Reverie"
+                            text: root.activePalette.label.replace(" — ", "  /  ")
                             color: Theme.textSecondary
                             font.pixelSize: 11
                         }
@@ -287,7 +305,7 @@ PanelWindow {
                                     width: parent.width - 92
                                     spacing: 4
                                     Label { text: "Notch mode"; font.weight: Font.Medium }
-                                    Label { text: "Show a compact row of status dots instead of the clock pill."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                                    Label { width: parent.width; text: "Show a compact row of status dots instead of the clock pill."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
                                 }
                                 Switch {
                                     anchors.verticalCenter: parent.verticalCenter
@@ -301,7 +319,7 @@ PanelWindow {
                                 Row {
                                     width: parent.width
                                     Label { text: "Bar height"; font.weight: Font.Medium }
-                                    Item { width: 1; height: 1 }
+                                    Item { width: 10; height: 1 }
                                     Label { text: Settings.get("islandBarHeight", 34) + " px"; color: Theme.textSecondary; font.pixelSize: 11 }
                                 }
                                 SliderBar {
@@ -318,7 +336,7 @@ PanelWindow {
                                 Row {
                                     width: parent.width
                                     Label { text: "Collapsed width"; font.weight: Font.Medium }
-                                    Item { width: 1; height: 1 }
+                                    Item { width: 10; height: 1 }
                                     Label { text: Settings.get("islandCollapsedWidth", 112) + " px"; color: Theme.textSecondary; font.pixelSize: 11 }
                                 }
                                 SliderBar {
@@ -335,15 +353,15 @@ PanelWindow {
                                 Row {
                                     width: parent.width
                                     Label { text: "Expanded height"; font.weight: Font.Medium }
-                                    Item { width: 1; height: 1 }
-                                    Label { text: Settings.get("islandExpandedHeight", 450) + " px"; color: Theme.textSecondary; font.pixelSize: 11 }
+                                    Item { width: 10; height: 1 }
+                                    Label { text: Settings.get("islandExpandedHeight", 510) + " px"; color: Theme.textSecondary; font.pixelSize: 11 }
                                 }
                                 SliderBar {
                                     width: parent.width
                                     icon: "monitor"
                                     label: "Expanded height"
-                                    value: (Settings.get("islandExpandedHeight", 450) - 300) / 180
-                                    onMoved: (value) => Settings.set("islandExpandedHeight", Math.round(300 + value * 180))
+                                    value: (Settings.get("islandExpandedHeight", 510) - 300) / 220
+                                    onMoved: (value) => Settings.set("islandExpandedHeight", Math.round(300 + value * 220))
                                 }
                             }
 
@@ -352,7 +370,7 @@ PanelWindow {
                                 Row {
                                     width: parent.width
                                     Label { text: "Gap from screen edge"; font.weight: Font.Medium }
-                                    Item { width: 1; height: 1 }
+                                    Item { width: 10; height: 1 }
                                     Label { text: Settings.get("islandEdgeGap", 8) + " px"; color: Theme.textSecondary; font.pixelSize: 11 }
                                 }
                                 SliderBar {
@@ -364,7 +382,7 @@ PanelWindow {
                                 }
                             }
 
-                            Label { text: "Island dimensions update live as you move these controls."; color: Theme.textTertiary; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                            Label { width: parent.width; text: "Island dimensions update live as you move these controls."; color: Theme.textTertiary; font.pixelSize: 10; wrapMode: Text.WordWrap }
                         }
 
                         // MEDIA
@@ -373,8 +391,8 @@ PanelWindow {
                             width: parent.width
                             spacing: 12
                             Label { text: "Media controls use MPRIS and PipeWire."; color: Theme.textSecondary; font.pixelSize: 12 }
-                            Label { text: "Use the media keys to change tracks and volume. The control center exposes the active audio output and volume level."; wrapMode: Text.WordWrap; color: Theme.textPrimary }
-                            Label { text: "Keyboard: Super + Alt + ] / [ for next or previous track, Super + Alt + \\ for play or pause."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                            Label { width: parent.width; text: "Use the media keys to change tracks and volume. The control center exposes the active audio output and volume level."; wrapMode: Text.WordWrap; color: Theme.textPrimary }
+                            Label { width: parent.width; text: "Keyboard: Super + Alt + ] / [ for next or previous track, Super + Alt + \\ for play or pause."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
                         }
 
                         // CLOCK & DATE
@@ -423,7 +441,7 @@ PanelWindow {
                                 Column {
                                     width: parent.width - 92; spacing: 4
                                     Label { text: "Dark appearance"; font.weight: Font.Medium }
-                                    Label { text: "Switch between deep night glass and cloud-white surfaces."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                                    Label { width: parent.width; text: "Switch between deep night glass and cloud-white surfaces."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
                                 }
                                 Switch {
                                     anchors.verticalCenter: parent.verticalCenter
@@ -436,14 +454,14 @@ PanelWindow {
                                 Row {
                                     anchors.fill: parent; anchors.margins: 14; spacing: 12
                                     Repeater {
-                                        model: ["#07142B", "#245AC7", "#8AB4FF", "#D9E7FF", "#FFFFFF"]
+                                        model: root.activePalette.colors
                                         delegate: Rectangle { required property string modelData; width: 34; height: 34; radius: 17; color: modelData; border.width: 1; border.color: Theme.border }
                                     }
                                 }
                                 Column {
-                                    anchors.left: parent.left; anchors.leftMargin: 14
+                                    anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 14; anchors.rightMargin: 14
                                     anchors.bottom: parent.bottom; anchors.bottomMargin: 8
-                                    Label { text: "SKYGLASS — AZURE REVERIE"; font.pixelSize: 9; font.weight: Font.Bold; color: Theme.textSecondary }
+                                    Label { width: parent.width; text: root.activePalette.label.toUpperCase(); elide: Text.ElideRight; font.pixelSize: 9; font.weight: Font.Bold; color: Theme.textSecondary }
                                 }
                             }
                             Label { text: "Color theme"; font.weight: Font.DemiBold; font.pixelSize: 13 }
@@ -560,7 +578,7 @@ PanelWindow {
                                 }
                             }
 
-                            Label { text: "Changing a palette regenerates Hyprland, Quickshell, GTK, foot, Zed, Neovim and btop themes."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                            Label { width: parent.width; text: "Changing a palette regenerates Hyprland, Quickshell, GTK, foot, Zed, Neovim and btop themes."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
                         }
 
                         // MOTION
@@ -574,7 +592,7 @@ PanelWindow {
                                 Column {
                                     width: parent.width - 92; spacing: 4
                                     Label { text: "Reduce motion"; font.weight: Font.Medium }
-                                    Label { text: "Disable spring movement and use reduced transitions."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                                    Label { width: parent.width; text: "Disable spring movement and use reduced transitions."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
                                 }
                                 Switch {
                                     anchors.verticalCenter: parent.verticalCenter
@@ -598,7 +616,7 @@ PanelWindow {
                                 Column {
                                     width: parent.width - 92; spacing: 4
                                     Label { text: "Clear search on open"; font.weight: Font.Medium }
-                                    Label { text: "Start with an empty search field each time."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                                    Label { width: parent.width; text: "Start with an empty search field each time."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
                                 }
                                 Switch {
                                     anchors.verticalCenter: parent.verticalCenter
@@ -614,8 +632,8 @@ PanelWindow {
                             visible: root.page === "notifications"
                             width: parent.width
                             spacing: 14
-                            Label { text: "Quickshell provides notification popups and a notification history panel."; color: Theme.textSecondary; font.pixelSize: 12; wrapMode: Text.WordWrap }
-                            Label { text: "Open the Alerts panel from the island or use Super + N to review recent notifications. Popups pause while hovered."; color: Theme.textPrimary; wrapMode: Text.WordWrap }
+                            Label { width: parent.width; text: "Quickshell provides notification popups and a notification history panel."; color: Theme.textSecondary; font.pixelSize: 12; wrapMode: Text.WordWrap }
+                            Label { width: parent.width; text: "Open the Alerts panel from the island or use Super + N to review recent notifications. Popups pause while hovered."; color: Theme.textPrimary; wrapMode: Text.WordWrap }
                         }
 
                         // CONTROL CENTER
@@ -623,8 +641,8 @@ PanelWindow {
                             visible: root.page === "controls"
                             width: parent.width
                             spacing: 14
-                            Label { text: "The control center exposes the live controls supported by this setup."; color: Theme.textSecondary; font.pixelSize: 12; wrapMode: Text.WordWrap }
-                            Label { text: "Wi-Fi, Bluetooth, display brightness, audio volume, battery state, app shortcuts, wallpaper, screenshots, recording and power actions."; color: Theme.textPrimary; wrapMode: Text.WordWrap }
+                            Label { width: parent.width; text: "The control center exposes the live controls supported by this setup."; color: Theme.textSecondary; font.pixelSize: 12; wrapMode: Text.WordWrap }
+                            Label { width: parent.width; text: "Wi-Fi, Bluetooth, display brightness, audio volume, battery state, app shortcuts, wallpaper, screenshots, recording and power actions."; color: Theme.textPrimary; wrapMode: Text.WordWrap }
                             Rectangle {
                                 width: 172; height: 40; radius: 12; color: Theme.accentFill
                                 Label { anchors.centerIn: parent; text: "Open Control Center"; color: Theme.accentText; font.weight: Font.DemiBold; font.pixelSize: 12 }
@@ -637,7 +655,7 @@ PanelWindow {
                             visible: root.page === "lock"
                             width: parent.width
                             spacing: 14
-                            Label { text: "The Skyglass lock screen uses the shared wallpaper, a large clock and a rounded password field."; color: Theme.textSecondary; font.pixelSize: 12; wrapMode: Text.WordWrap }
+                            Label { width: parent.width; text: "The Skyglass lock screen uses the shared wallpaper, a large clock and a rounded password field."; color: Theme.textSecondary; font.pixelSize: 12; wrapMode: Text.WordWrap }
                             Label { text: "Lock the session with Super + Shift + L."; color: Theme.textPrimary }
                             Rectangle {
                                 width: 132; height: 40; radius: 12; color: Theme.accentFill
@@ -651,7 +669,7 @@ PanelWindow {
                             visible: root.page === "system"
                             width: parent.width
                             spacing: 14
-                            Label { text: "Check and apply GitHub updates without repeating the full installer. A terminal shows the update log and any password prompts."; color: Theme.textSecondary; font.pixelSize: 12; wrapMode: Text.WordWrap }
+                            Label { width: parent.width; text: "Check and apply GitHub updates without repeating the full installer. A terminal shows the update log and any password prompts."; color: Theme.textSecondary; font.pixelSize: 12; wrapMode: Text.WordWrap }
 
                             Rectangle {
                                 width: 196; height: 40; radius: 12; color: Theme.surfaceAlt
@@ -701,7 +719,7 @@ PanelWindow {
                                 Label { anchors.centerIn: parent; text: "Apply Theme"; color: Theme.accentText; font.weight: Font.DemiBold; font.pixelSize: 12 }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Quickshell.execDetached(["sh", "-c", "~/.config/apple-theme/apply.sh --reload"]) } }
                             }
-                            Label { text: "Use the terminal updater with --full after changing package or app definitions. You can also run bash scripts/update.sh from your setup checkout."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                            Label { width: parent.width; text: "Use the terminal updater with --full after changing package or app definitions. You can also run bash scripts/update.sh from your setup checkout."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
                         }
                     }
                 }
@@ -709,5 +727,4 @@ PanelWindow {
         }
     }
 
-    Keys.onEscapePressed: Settings.closeSettings()
 }

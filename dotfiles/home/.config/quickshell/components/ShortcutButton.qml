@@ -55,13 +55,16 @@ Item {
     }
 
     Label {
+        width: parent.width
         anchors.top: disc.bottom
         anchors.topMargin: 6
         anchors.horizontalCenter: parent.horizontalCenter
         text: root.label
+        horizontalAlignment: Text.AlignHCenter
+        elide: Text.ElideRight
         color: Theme.textSecondary
-        font.pixelSize: Theme.fsCaption
-        font.letterSpacing: 0.2
+        font.pixelSize: Theme.fsCaption - 1
+        font.letterSpacing: 0
     }
 
     MouseArea {

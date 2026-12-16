@@ -312,8 +312,8 @@ def foot_ini(t: dict) -> str:
                 f"bright6={a['brightCyan'].lstrip('#').lower()}",
                 f"bright7={a['brightWhite'].lstrip('#').lower()}",
                 "",
-                f"selection-background={p['selectionBg'].lstrip('#').lower()}",
-                f"selection-foreground={p['selectionFg'].lstrip('#').lower()}",
+                f"selection-background={p.get('selectionBg', p['accent']).lstrip('#').lower()}",
+                f"selection-foreground={p.get('selectionFg', p['accentText']).lstrip('#').lower()}",
                 f"cursor={p['accent'].lstrip('#').lower()} {p['textPrimary'].lstrip('#').lower()}",
             ]
         )
