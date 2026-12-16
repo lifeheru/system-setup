@@ -223,3 +223,56 @@ with the dotfiles and also visible after install:
 - `~/.config/hypr/README.md`
 - `~/.config/quickshell/README.md`
 - `~/.config/apple-theme/README.md`
+
+
+## Design theme: Skyglass — Azure Reverie
+
+The desktop palette is named **Skyglass — Azure Reverie**: a vivid cobalt-sky
+backdrop, near-black rounded floating panels, cloud-white typography, and a
+soft periwinkle-blue accent with small pastel status colours. The palette is
+centralized in
+[`dotfiles/home/.config/apple-theme/tokens.json`](dotfiles/home/.config/apple-theme/tokens.json);
+the generator applies it across Quickshell, Hyprland, Hyprlock, GTK, foot, Zed,
+Neovim, and btop. To tune colours, edit the tokens file and run:
+
+```sh
+~/.config/apple-theme/apply.sh --reload
+```
+
+The existing Quickshell island already includes the collapsed clock pill,
+launcher, control center, wallpaper carousel, power menu, tray, notification
+history, Wi-Fi/Bluetooth panels, screenshots, recording, and monitor chooser.
+See [the Quickshell guide](dotfiles/home/.config/quickshell/README.md) for
+the controls and keybinds.
+
+## Updating an installed setup
+
+The installer is for a fresh install or full reconstruction. For an existing
+checkout, use the update script instead:
+
+```sh
+# Check whether GitHub has new commits (does not install anything)
+bash scripts/update.sh --check
+
+# Pull GitHub changes and refresh desktop dotfiles/system configuration
+bash scripts/update.sh
+
+# Preview the update without changing the working tree or installed files
+bash scripts/update.sh --dry-run
+
+# Also reconcile apt packages, third-party apps, and user-level tools
+bash scripts/update.sh --full
+```
+
+The updater fetches the configured Git upstream and uses a **fast-forward-only**
+merge. It refuses to run when the repository has uncommitted changes or when
+local and remote branches have diverged; it never resets, rebases, force-pushes,
+or silently discards repository edits. The normal update refreshes desktop files,
+wallpapers, SDDM and system configuration, then regenerates the shared theme,
+restarts Quickshell, and runs verification. `--full` reruns all installer
+stages, including packages and application installers.
+
+Before replacing files under your home directory, `install.sh` backs them up
+under `~/.system-setup-backup-<timestamp>/`. Changes you made directly in
+`~/.config` are not automatically merged into Git; commit the corresponding
+repo changes first, or copy your local edits back after reviewing the backup.
