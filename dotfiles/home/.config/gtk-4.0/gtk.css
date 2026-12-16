@@ -2,44 +2,44 @@
 /* GTK 3/4 overrides. Adwaita stays underneath; only the palette, radii and
    type change, so native behaviour and accessibility are preserved. */
 
-@define-color theme_bg_color #1C1C1E;
-@define-color theme_base_color #1C1C1E;
-@define-color theme_fg_color #FFFFFF;
-@define-color theme_text_color #FFFFFF;
-@define-color theme_selected_bg_color #0974DF;
-@define-color theme_selected_fg_color #FFFFFF;
-@define-color theme_unfocused_bg_color #000000;
-@define-color theme_unfocused_fg_color #98989F;
-@define-color insensitive_bg_color #1C1C1E;
-@define-color insensitive_fg_color #6C6C72;
-@define-color borders #3E3E42;
-@define-color unfocused_borders #333336;
+@define-color theme_bg_color #0A1020;
+@define-color theme_base_color #0A1020;
+@define-color theme_fg_color #F7FAFF;
+@define-color theme_text_color #F7FAFF;
+@define-color theme_selected_bg_color #6799F2;
+@define-color theme_selected_fg_color #081426;
+@define-color theme_unfocused_bg_color #050A18;
+@define-color theme_unfocused_fg_color #A7B8D2;
+@define-color insensitive_bg_color #0A1020;
+@define-color insensitive_fg_color #6F84A3;
+@define-color borders #263653;
+@define-color unfocused_borders #1D2B44;
 
-@define-color accent_color #0A84FF;
-@define-color accent_bg_color #0974DF;
-@define-color accent_fg_color #FFFFFF;
-@define-color destructive_color #FF453A;
-@define-color success_color #30D158;
-@define-color warning_color #FF9F0A;
-@define-color error_color #FF453A;
+@define-color accent_color #8AB4FF;
+@define-color accent_bg_color #7CA8FF;
+@define-color accent_fg_color #071326;
+@define-color destructive_color #FF7389;
+@define-color success_color #70DEC4;
+@define-color warning_color #FFD27A;
+@define-color error_color #FF7389;
 
-@define-color window_bg_color #1C1C1E;
-@define-color window_fg_color #FFFFFF;
-@define-color view_bg_color #1C1C1E;
-@define-color view_fg_color #FFFFFF;
-@define-color headerbar_bg_color #1C1C1E;
-@define-color headerbar_fg_color #FFFFFF;
-@define-color headerbar_border_color #333336;
-@define-color headerbar_backdrop_color #1C1C1E;
-@define-color popover_bg_color #2C2C2E;
-@define-color popover_fg_color #FFFFFF;
-@define-color card_bg_color #2C2C2E;
-@define-color card_fg_color #FFFFFF;
-@define-color sidebar_bg_color #000000;
-@define-color sidebar_fg_color #FFFFFF;
-@define-color secondary_sidebar_bg_color #1C1C1E;
-@define-color dialog_bg_color #1C1C1E;
-@define-color dialog_fg_color #FFFFFF;
+@define-color window_bg_color #0A1020;
+@define-color window_fg_color #F7FAFF;
+@define-color view_bg_color #0A1020;
+@define-color view_fg_color #F7FAFF;
+@define-color headerbar_bg_color #0A1020;
+@define-color headerbar_fg_color #F7FAFF;
+@define-color headerbar_border_color #1D2B44;
+@define-color headerbar_backdrop_color #0A1020;
+@define-color popover_bg_color #111B30;
+@define-color popover_fg_color #F7FAFF;
+@define-color card_bg_color #111B30;
+@define-color card_fg_color #F7FAFF;
+@define-color sidebar_bg_color #050A18;
+@define-color sidebar_fg_color #F7FAFF;
+@define-color secondary_sidebar_bg_color #0A1020;
+@define-color dialog_bg_color #0A1020;
+@define-color dialog_fg_color #F7FAFF;
 
 /* Shape: concentric radii, Apple-like. */
 decoration {

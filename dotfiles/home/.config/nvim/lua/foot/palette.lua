@@ -4,37 +4,37 @@
 
 local M = {
   -- Terminal base: [colors-dark] in foot.ini
-  bg = '#000000',
-  fg = '#FFFFFF',
-  accent = '#3F9EFF',
+  bg = '#050A18',
+  fg = '#F7FAFF',
+  accent = '#A8CAFF',
 
   -- ANSI 0-7
-  black   = '#3A3A3C',
-  red     = '#FF453A',
-  green   = '#30D158',
-  yellow  = '#FFD60A',
-  blue    = '#3F9EFF',
-  magenta = '#BF5AF2',
-  cyan    = '#64D2FF',
-  white   = '#F2F2F7',
+  black   = '#243047',
+  red     = '#FF718A',
+  green   = '#7AE0C6',
+  yellow  = '#F6D58A',
+  blue    = '#A8CAFF',
+  magenta = '#C5A1FF',
+  cyan    = '#70D9EC',
+  white   = '#E8F0FF',
 
   -- ANSI 8-15
-  bright_black   = '#8E8E93',
-  bright_red     = '#FF6961',
-  bright_green   = '#5BE37B',
-  bright_yellow  = '#FFE45C',
-  bright_blue    = '#64B5FF',
-  bright_magenta = '#DA8FFF',
-  bright_cyan    = '#8BE9FD',
+  bright_black   = '#7183A0',
+  bright_red     = '#FF98AA',
+  bright_green   = '#A1F0D9',
+  bright_yellow  = '#FFE3A7',
+  bright_blue    = '#A8C9FF',
+  bright_magenta = '#D9BEFF',
+  bright_cyan    = '#9DEAF5',
   bright_white   = '#FFFFFF',
 
   -- Neutral shades derived from the Apple surfaces.
-  bg_alt  = '#1C1C1E',
-  bg_hl   = '#1C1C1E',
-  line    = '#333336',
-  border  = '#3E3E42',
-  gutter  = '#8E8E93',
-  muted   = '#98989F',
+  bg_alt  = '#0A1020',
+  bg_hl   = '#0A1020',
+  line    = '#1D2B44',
+  border  = '#263653',
+  gutter  = '#7183A0',
+  muted   = '#A7B8D2',
   fg_dim  = '#C7C7CC',
 }
 

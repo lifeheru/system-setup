@@ -6,10 +6,9 @@
 // spring in the island comes from here, so the shell cannot drift from the
 // rest of the desktop (GTK, foot, Zed, Neovim and btop read the same tokens).
 //
-// Design: Skyglass — Azure Reverie. Midnight surfaces and cobalt-sky accents in the
-// content layer), cloud-white text and semantic colour names, Inter for
-// interface text and JetBrains Mono for code. San Francisco is not used for
-// licensing reasons; Inter is the open metric-compatible substitute.
+// Design: Skyglass — Azure Reverie. Near-black floating surfaces, a cobalt-sky
+// palette and periwinkle-blue focus accents; Inter for interface text and
+// JetBrains Mono for code. The same tokens are shared by every desktop app.
 
 pragma Singleton
 
@@ -72,7 +71,7 @@ Singleton {
     // ---- Motion -----------------------------------------------------------
     // Reduced motion: sizes snap, only quick fades remain.
     property bool reducedMotion: false
-    readonly property real springStiffness: 3.0
+    readonly property real springStiffness: 3
     readonly property real springDamping:   0.8
     readonly property int fadeMs: 150
 }
