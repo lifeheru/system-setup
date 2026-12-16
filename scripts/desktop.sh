@@ -204,6 +204,44 @@ enable_services() {
     done
 }
 
+install_update_launcher() {
+    # Remember the checkout location so Settings can launch its GitHub updater.
+    local state_dir="$HOME/.local/state/system-setup"
+    local repo_file="$state_dir/repo-path"
+    local launcher="$HOME/.local/bin/system-setup-update"
+
+    log "Installing the system-setup update command..."
+    backup_path "$launcher"
+    if is_dry; then
+        printf '  [dry-run] write %s -> %s\n' "$REPO_DIR" "$repo_file"
+        printf '  [dry-run] install system-setup-update -> %s\n' "$launcher"
+        return 0
+    fi
+
+    mkdir -p "$state_dir" "$HOME/.local/bin"
+    printf '%s\n' "$REPO_DIR" > "$repo_file"
+    cat > "$launcher" <<'EOF'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+repo_file="$HOME/.local/state/system-setup/repo-path"
+if [ ! -r "$repo_file" ]; then
+    echo "system-setup checkout path is not configured. Re-run install.sh." >&2
+    exit 1
+fi
+
+repo="$(cat "$repo_file")"
+if [ ! -f "$repo/scripts/update.sh" ]; then
+    echo "The saved repository path is missing or has moved: $repo" >&2
+    echo "Run the updater from your cloned system-setup repository." >&2
+    exit 1
+fi
+
+exec bash "$repo/scripts/update.sh" "$@"
+EOF
+    chmod 0755 "$launcher"
+}
+
 install_desktop() {
     install_dotfiles
     install_fonts
@@ -212,6 +250,7 @@ install_desktop() {
     install_sddm
     install_system_files
     enable_services
+    install_update_launcher
 
     # Generate every themed config from the committed Skyglass token source.
     # This also keeps fresh installs in sync with the selected palette.
