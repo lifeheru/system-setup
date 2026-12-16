@@ -53,7 +53,9 @@ Page {
                 : Recorder.phase === "selecting" ? "Select..."
                 : Recorder.phase === "starting"  ? "Starting..."
                 : Recorder.phase === "stopping"  ? "Saving..."
-                : Qt.formatDateTime(clock.date, Settings.get("clock24h", true)\n                    ? (Settings.get("clockShowSeconds", false) ? "HH:mm:ss" : "HH:mm")\n                    : (Settings.get("clockShowSeconds", false) ? "h:mm:ss AP" : "h:mm AP"))
+                : Qt.formatDateTime(clock.date, Settings.get("clock24h", true)
+                    ? (Settings.get("clockShowSeconds", false) ? "HH:mm:ss" : "HH:mm")
+                    : (Settings.get("clockShowSeconds", false) ? "h:mm:ss AP" : "h:mm AP"))
 
             font.pixelSize: Theme.fsTitle
             font.weight: Font.Medium
