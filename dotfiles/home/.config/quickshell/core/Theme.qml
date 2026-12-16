@@ -27,7 +27,7 @@ Singleton {
     readonly property color surfaceAlt:       dark ? "#111B30" : "#E6EFFB"
     readonly property color surfaceRaised:    dark ? "#1C1C1E" : "#FFFFFF"
 
-    readonly property color textPrimary:      dark ? "#FFFFFF" : "#000000"
+    readonly property color textPrimary:      dark ? "#F7FAFF" : "#12203A"
     readonly property color textSecondary:    dark ? "#A7B8D2" : "#5B6F8D"
     readonly property color textTertiary:     dark ? "#6F84A3" : "#8A9BB5"
 
