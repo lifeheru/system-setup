@@ -291,7 +291,7 @@ PanelWindow {
                                 Switch {
                                     anchors.verticalCenter: parent.verticalCenter
                                     checked: Settings.get("notchMode", false)
-                                    onToggled: Settings.set("notchMode", value)
+                                    onToggled: (value) => Settings.set("notchMode", value)
                                 }
                             }
 
@@ -308,7 +308,7 @@ PanelWindow {
                                     icon: "monitor"
                                     label: "Bar height"
                                     value: (Settings.get("islandBarHeight", 34) - 22) / 18
-                                    onMoved: Settings.set("islandBarHeight", Math.round(22 + value * 18))
+                                    onMoved: (value) => Settings.set("islandBarHeight", Math.round(22 + value * 18))
                                 }
                             }
 
@@ -325,7 +325,7 @@ PanelWindow {
                                     icon: "arrow-up"
                                     label: "Collapsed width"
                                     value: (Settings.get("islandCollapsedWidth", 112) - 72) / 88
-                                    onMoved: Settings.set("islandCollapsedWidth", Math.round(72 + value * 88))
+                                    onMoved: (value) => Settings.set("islandCollapsedWidth", Math.round(72 + value * 88))
                                 }
                             }
 
@@ -342,7 +342,7 @@ PanelWindow {
                                     icon: "monitor"
                                     label: "Expanded height"
                                     value: (Settings.get("islandExpandedHeight", 450) - 300) / 180
-                                    onMoved: Settings.set("islandExpandedHeight", Math.round(300 + value * 180))
+                                    onMoved: (value) => Settings.set("islandExpandedHeight", Math.round(300 + value * 180))
                                 }
                             }
 
@@ -359,7 +359,7 @@ PanelWindow {
                                     icon: "arrow-up"
                                     label: "Gap from screen edge"
                                     value: Settings.get("islandEdgeGap", 8) / 32
-                                    onMoved: Settings.set("islandEdgeGap", Math.round(value * 32))
+                                    onMoved: (value) => Settings.set("islandEdgeGap", Math.round(value * 32))
                                 }
                             }
 
@@ -393,7 +393,7 @@ PanelWindow {
                                 Switch {
                                     anchors.verticalCenter: parent.verticalCenter
                                     checked: Settings.get("clock24h", true)
-                                    onToggled: Settings.set("clock24h", value)
+                                    onToggled: (value) => Settings.set("clock24h", value)
                                 }
                             }
                             Row {
@@ -406,7 +406,7 @@ PanelWindow {
                                 Switch {
                                     anchors.verticalCenter: parent.verticalCenter
                                     checked: Settings.get("clockShowSeconds", false)
-                                    onToggled: Settings.set("clockShowSeconds", value)
+                                    onToggled: (value) => Settings.set("clockShowSeconds", value)
                                 }
                             }
                         }
@@ -427,7 +427,7 @@ PanelWindow {
                                 Switch {
                                     anchors.verticalCenter: parent.verticalCenter
                                     checked: Theme.dark
-                                    onToggled: Settings.setDark(value)
+                                    onToggled: (value) => Settings.setDark(value)
                                 }
                             }
                             Rectangle {
@@ -452,29 +452,36 @@ PanelWindow {
                                 height: 38
                                 radius: 11
                                 color: Theme.surfaceAlt
-                                Row {
-                                    anchors.fill: parent
+                                Icon {
+                                    anchors.left: parent.left
                                     anchors.leftMargin: 11
-                                    spacing: 9
-                                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 14; color: Theme.textSecondary }
-                                    TextInput {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: parent.width - 48
-                                        color: Theme.textPrimary
-                                        selectionColor: Theme.accentFill
-                                        selectedTextColor: Theme.accentText
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 12
-                                        text: root.paletteQuery
-                                        onTextChanged: root.paletteQuery = text
-                                    }
-                                    Label {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "Search themes..."
-                                        color: Theme.textSecondary
-                                        font.pixelSize: 12
-                                        visible: root.paletteQuery === ""
-                                    }
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: "search"
+                                    size: 14
+                                    color: Theme.textSecondary
+                                }
+                                TextInput {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 34
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 10
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: Theme.textPrimary
+                                    selectionColor: Theme.accentFill
+                                    selectedTextColor: Theme.accentText
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 12
+                                    text: root.paletteQuery
+                                    onTextChanged: root.paletteQuery = text
+                                }
+                                Label {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 34
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "Search themes..."
+                                    color: Theme.textSecondary
+                                    font.pixelSize: 12
+                                    visible: root.paletteQuery === ""
                                 }
                             }
 
@@ -505,7 +512,7 @@ PanelWindow {
                                             }
 
                                             Column {
-                                                width: parent.width - 150
+                                                width: Math.max(140, parent.width - 220)
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 spacing: 3
                                                 Label { text: modelData.label; font.pixelSize: 12; font.weight: Font.DemiBold }
@@ -595,7 +602,7 @@ PanelWindow {
                                 Switch {
                                     anchors.verticalCenter: parent.verticalCenter
                                     checked: Settings.get("launcherClearSearch", true)
-                                    onToggled: Settings.set("launcherClearSearch", value)
+                                    onToggled: (value) => Settings.set("launcherClearSearch", value)
                                 }
                             }
                             Label { text: "Open the launcher with Super + R or Super + Space."; color: Theme.textSecondary; font.pixelSize: 11 }
