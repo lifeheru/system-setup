@@ -97,3 +97,19 @@ run `bash scripts/update.sh` from the cloned repository. It backs up the
 existing home configs, reapplies the desktop files, regenerates the palette,
 and restarts Quickshell. Use `bash scripts/update.sh --full` when package or
 application installer definitions changed too.
+
+## Settings window
+
+Open the Skyglass settings window with **Super + Shift + S** or:
+
+```sh
+qs ipc call settings open
+qs ipc call settings close
+qs ipc call settings toggle
+```
+
+The panel includes Bar & Island geometry, Media, Clock & Date, Appearance,
+Motion, Launcher, Notifications, Control Center, Lock Screen and System
+sections. Island dimensions, clock format, dark/light choice, reduced-motion
+preference and launcher search behavior are live settings saved in
+`~/.local/state/quickshell/settings.json`.
