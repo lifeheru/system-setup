@@ -133,7 +133,8 @@ if [ "$DRY_RUN" = 0 ]; then
 
 Next steps:
   * Log out and back in (or reboot) so new groups (docker/uaccess) apply.
-  * There is no display manager: log in on a TTY and run: start-hyprland
+  * SDDM starts on the next boot; sign in with your normal user.
+    If it is unavailable, log in on a TTY and run: start-hyprland
   * Check the desktop: ~/.config/quickshell/tools/doctor.sh
   * Sign in to apps manually (gh auth login, Proton VPN, Geph, Throne,
     LocalSend, Obsidian sync, OpenCode/GitHub MCP token, monid key,
