@@ -212,6 +212,13 @@ install_desktop() {
     install_sddm
     install_system_files
     enable_services
+
+    # Generate every themed config from the committed Skyglass token source.
+    # This also keeps fresh installs in sync with the selected palette.
+    local theme_apply="$HOME/.config/apple-theme/apply.sh"
+    if ! is_dry && [ -x "$theme_apply" ]; then
+        "$theme_apply" || warn "Could not regenerate the desktop theme."
+    fi
     if ! is_dry && [ -d "$BACKUP_DIR" ]; then
         log "Backup of replaced files: $BACKUP_DIR"
     fi
