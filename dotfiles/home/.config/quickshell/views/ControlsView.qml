@@ -181,7 +181,7 @@ Page {
                 width: (parent.width - parent.spacing) / 2
                 title: "Focus"
                 subtitle: Notifications.dnd ? "On · Do Not Disturb" : "Off"
-                icon: Notifications.dnd ? "moon-star" : "moon"
+                icon: Notifications.dnd ? "moon" : "moon"
                 on: Notifications.dnd
                 onClicked: Notifications.toggleDnd()
             }
@@ -211,7 +211,7 @@ Page {
                 width: (parent.width - parent.spacing) / 2
                 title: "Night Light"
                 subtitle: !root.hasNightLight ? "Install wlsunset" : (root.nightLightOn ? "On · until 06:00" : "Off")
-                icon: "sunset"
+                icon: "sun"
                 enabled: root.hasNightLight
                 on: root.nightLightOn
                 onClicked: {
