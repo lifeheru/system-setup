@@ -79,6 +79,7 @@ all works on a 60% keyboard. (The normal keys still work too.)
 | Super + Shift + I | island to the next monitor |
 | Super + Alt + I | island follows you on/off |
 | Super + Shift + D | monitor panel |
+| Super + Shift + S | Skyglass Settings |
 
 **Sound, light, music (no Fn keys)**
 | Keys | Does |
