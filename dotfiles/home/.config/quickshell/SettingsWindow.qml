@@ -39,6 +39,14 @@ PanelWindow {
     property string searchQuery: ""
     property string paletteQuery: ""
 
+    // A search from last time should not hide sections on the next open.
+    onVisibleChanged: {
+        if (visible) {
+            searchQuery = ""
+            paletteQuery = ""
+        }
+    }
+
     readonly property var palettes: [
         { id: "skyglass", label: "Skyglass — Azure Reverie", detail: "Cobalt sky · midnight glass", colors: ["#050A18", "#1D2B44", "#7CA8FF", "#8AB4FF", "#70DEC4"] },
         { id: "ariadne", label: "Ariadne", detail: "Soft mauve · twilight plum", colors: ["#17121D", "#392B41", "#D991C1", "#E5A6D0", "#91D9C1"] },
