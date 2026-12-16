@@ -40,4 +40,7 @@ ShellRoot {
     // The file manager (Super + E or the Files button in the control center).
     // A separate, larger overlay: a centered card over a dimmed backdrop.
     FilesWindow {}
+
+    // Full settings surface (Super + Shift + S or qs ipc call settings open).
+    SettingsWindow {}
 }
