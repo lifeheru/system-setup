@@ -9,6 +9,7 @@
 import Quickshell
 import QtQuick
 import "../core"
+import "../services"
 
 Page {
     id: root
@@ -17,7 +18,7 @@ Page {
 
     // Called by Island.qml each time the launcher opens.
     function focusSearch() {
-        search.text = ""
+        if (Settings.get("launcherClearSearch", true)) search.text = ""
         list.currentIndex = 0
         search.forceActiveFocus()
     }
