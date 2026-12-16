@@ -109,11 +109,9 @@ if (( DRY_RUN )); then
     if (( FULL )); then
         log "DRY RUN: previewing all installer stages."
         bash "$ROOT/install.sh" --dry-run
-    elif (( behind > 0 )); then
+    else
         log "DRY RUN: previewing the desktop refresh stage."
         bash "$ROOT/install.sh" --dry-run --skip-packages --skip-apps --skip-userland
-    else
-        log "No setup changes to apply."
     fi
     exit 0
 fi
@@ -124,15 +122,11 @@ if (( behind > 0 )); then
     log "Fast-forwarding to $upstream..."
     git -C "$ROOT" merge --ff-only "$upstream"
 else
-    if (( ! FULL )); then
-        if (( ahead > 0 )); then
-            log "No GitHub updates. Local branch is $ahead commit(s) ahead; nothing was changed."
-        else
-            log "Already up to date. Use --full to rerun all installer stages anyway."
-        fi
-        exit 0
+    if (( ahead > 0 )); then
+        log "No GitHub commits are pending; applying your $ahead committed local change(s) to the desktop."
+    else
+        log "GitHub and this checkout are in sync; refreshing the installed desktop configuration."
     fi
-    log "No Git changes; rerunning all installer stages as requested."
 fi
 
 cd "$ROOT"
