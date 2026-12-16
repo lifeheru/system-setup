@@ -22,6 +22,7 @@ Singleton {
 
     property var data: ({})
     property bool ready: false
+    property bool settingsOpen: false
     signal loaded()
 
     readonly property string file:
@@ -44,6 +45,9 @@ Singleton {
         set("dark", isDark)
     }
 
+    function openSettings() { settingsOpen = true }
+    function closeSettings() { settingsOpen = false }
+
     // Written in the background. Goes to a temp file first, then replaces the
     // real one in one step, so a crash can never leave a half-written file.
     function save() {
@@ -65,6 +69,7 @@ Singleton {
                     if (parsed && typeof parsed === "object") root.data = parsed
                 } catch (e) { /* no file yet, or unreadable: keep defaults */ }
                 Theme.dark = root.get("dark", true)
+                Theme.reducedMotion = root.get("reducedMotion", false)
                 root.ready = true
                 root.loaded()
             }
