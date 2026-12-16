@@ -36,6 +36,16 @@ PanelWindow {
     ]
     property string page: "island"
     property string searchQuery: ""
+    property string paletteQuery: ""
+
+    readonly property var palettes: [
+        { id: "skyglass", label: "Skyglass — Azure Reverie", detail: "Cobalt sky · midnight glass", colors: ["#050A18", "#1D2B44", "#7CA8FF", "#8AB4FF", "#70DEC4"] },
+        { id: "ariadne", label: "Ariadne", detail: "Soft mauve · twilight plum", colors: ["#17121D", "#392B41", "#D991C1", "#E5A6D0", "#91D9C1"] },
+        { id: "catppuccin", label: "Catppuccin", detail: "Pastel blue · mocha", colors: ["#181825", "#313244", "#89B4FA", "#CBA6F7", "#A6E3A1"] },
+        { id: "everblush", label: "Everblush", detail: "Muted green · soft rose", colors: ["#111B1D", "#243235", "#83C692", "#8CCF9A", "#E58B8B"] },
+        { id: "everforest", label: "Everforest", detail: "Forest green · warm earth", colors: ["#232A2E", "#374247", "#9DB878", "#A7C080", "#DBBC7F"] },
+        { id: "gruvbox", label: "Gruvbox", detail: "Retro amber · warm charcoal", colors: ["#1D2021", "#3C3836", "#83A598", "#FABD2F", "#B8BB26"] }
+    ]
 
     IpcHandler {
         target: "settings"
@@ -435,7 +445,114 @@ PanelWindow {
                                     Label { text: "SKYGLASS — AZURE REVERIE"; font.pixelSize: 9; font.weight: Font.Bold; color: Theme.textSecondary }
                                 }
                             }
-                            Label { text: "Edit ~/.config/apple-theme/tokens.json and run apple-theme/apply.sh --reload to customize the full desktop palette."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                            Label { text: "Color theme"; font.weight: Font.DemiBold; font.pixelSize: 13 }
+
+                            Rectangle {
+                                width: parent.width
+                                height: 38
+                                radius: 11
+                                color: Theme.surfaceAlt
+                                Row {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 11
+                                    spacing: 9
+                                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 14; color: Theme.textSecondary }
+                                    TextInput {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width - 48
+                                        color: Theme.textPrimary
+                                        selectionColor: Theme.accentFill
+                                        selectedTextColor: Theme.accentText
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 12
+                                        text: root.paletteQuery
+                                        onTextChanged: root.paletteQuery = text
+                                    }
+                                    Label {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: "Search themes..."
+                                        color: Theme.textSecondary
+                                        font.pixelSize: 12
+                                        visible: root.paletteQuery === ""
+                                    }
+                                }
+                            }
+
+                            Column {
+                                width: parent.width
+                                spacing: 6
+                                Repeater {
+                                    model: root.palettes.filter(p => p.label.toLowerCase().includes(root.paletteQuery.trim().toLowerCase()) || p.id.includes(root.paletteQuery.trim().toLowerCase()))
+                                    delegate: Rectangle {
+                                        required property var modelData
+                                        width: parent.width
+                                        height: 58
+                                        radius: 12
+                                        color: Settings.get("palette", "skyglass") === modelData.id ? Theme.surfaceAlt : Theme.surface
+                                        border.width: Settings.get("palette", "skyglass") === modelData.id ? 1 : 0
+                                        border.color: Theme.accent
+
+                                        Row {
+                                            anchors.fill: parent
+                                            anchors.leftMargin: 12
+                                            anchors.rightMargin: 12
+                                            spacing: 11
+
+                                            Rectangle {
+                                                width: 9; height: 9; radius: 5
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                color: modelData.colors[3]
+                                            }
+
+                                            Column {
+                                                width: parent.width - 150
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                spacing: 3
+                                                Label { text: modelData.label; font.pixelSize: 12; font.weight: Font.DemiBold }
+                                                Label { text: modelData.detail; color: Theme.textSecondary; font.pixelSize: 10 }
+                                            }
+
+                                            Row {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                spacing: 4
+                                                Repeater {
+                                                    model: modelData.colors
+                                                    delegate: Rectangle {
+                                                        required property string modelData
+                                                        width: 14; height: 14; radius: 7
+                                                        color: modelData
+                                                        border.width: 1
+                                                        border.color: Theme.border
+                                                    }
+                                                }
+                                            }
+
+                                            Icon {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                visible: Settings.get("palette", "skyglass") === modelData.id
+                                                name: "check"
+                                                size: 14
+                                                color: Theme.accent
+                                            }
+                                        }
+
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                Settings.set("palette", modelData.id)
+                                                Quickshell.execDetached([
+                                                    "bash",
+                                                    Quickshell.env("HOME") + "/.config/apple-theme/set-preset.sh",
+                                                    modelData.id
+                                                ])
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Label { text: "Changing a palette regenerates Hyprland, Quickshell, GTK, foot, Zed, Neovim and btop themes."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
                         }
 
                         // MOTION
