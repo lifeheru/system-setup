@@ -110,6 +110,20 @@ PanelWindow {
     readonly property real cardHeight: Math.min(620, root.screenHeight - 96)
     readonly property real sidebarWidth: Math.min(200, Math.round(root.cardWidth * 0.24))
     readonly property real searchWidth: Math.min(220, Math.round(root.cardWidth * 0.34))
+    property string wallpaperSource: ""
+
+    // Same wallpaper backdrop as Settings, so neither overlay turns into a
+    // black slab over whatever terminal happens to be focused.
+    Process {
+        id: readWallpaper
+        command: ["sh", "-c", "cat \"$HOME/.config/hypr/.wallpaper\" 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const path = this.text.trim()
+                if (path.length > 0) root.wallpaperSource = encodeURI("file://" + path)
+            }
+        }
+    }
 
     // ---- Window ----------------------------------------------------------
     screen: root.targetScreen ? root.targetScreen : Screens.current
@@ -178,6 +192,7 @@ PanelWindow {
                 return
             }
 
+            readWallpaper.running = true
             root.targetScreen = root.screenUnderFocus()
             root.history = [Files.path]
             root.historyIndex = 0
@@ -748,6 +763,34 @@ PanelWindow {
         MouseArea {
             anchors.fill: parent
             onClicked: root.prompt !== "" ? root.cancelPrompt() : root.dismiss()
+        }
+    }
+
+    // The wallpaper on top of the scrim; the card sits on this.
+    Image {
+        id: wallpaper
+        anchors.fill: parent
+        source: root.wallpaperSource
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        cache: false
+        opacity: root.opened && status === Image.Ready ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity {
+            NumberAnimation { duration: Theme.fadeMs; easing.type: Easing.OutCubic }
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: wallpaper.visible
+        opacity: root.opened ? 1 : 0
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Theme.dark ? "#99050A18" : "#80FFFFFF" }
+            GradientStop { position: 1.0; color: Theme.dark ? "#D9050A18" : "#D9FFFFFF" }
+        }
+        Behavior on opacity {
+            NumberAnimation { duration: Theme.fadeMs; easing.type: Easing.OutCubic }
         }
     }
 

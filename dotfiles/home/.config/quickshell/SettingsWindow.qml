@@ -15,7 +15,9 @@ PanelWindow {
     visible: Settings.settingsOpen
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
-    exclusiveZone: 0
+    // Cover the whole output. Without this the island's 50px bar reservation
+    // pushes the scrim down, leaving an undimmed strip across the top.
+    exclusionMode: ExclusionMode.Ignore
     mask: Region { item: backdrop }
 
     WlrLayershell.layer: WlrLayer.Overlay
@@ -38,12 +40,27 @@ PanelWindow {
     property string page: "island"
     property string searchQuery: ""
     property string paletteQuery: ""
+    property string wallpaperSource: ""
 
     // A search from last time should not hide sections on the next open.
     onVisibleChanged: {
         if (visible) {
             searchQuery = ""
             paletteQuery = ""
+            readWallpaper.running = true
+        }
+    }
+
+    // The overlay sits on the wallpaper, not on whatever black window happens
+    // to be focused. Re-read the current wallpaper every time it opens.
+    Process {
+        id: readWallpaper
+        command: ["sh", "-c", "cat \"$HOME/.config/hypr/.wallpaper\" 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const path = this.text.trim()
+                if (path.length > 0) root.wallpaperSource = encodeURI("file://" + path)
+            }
         }
     }
 
@@ -76,13 +93,39 @@ PanelWindow {
     Rectangle {
         id: backdrop
         anchors.fill: parent
-        color: "#B8000715"
+        // Same scrim as the file manager: dark, but not a black wall.
+        color: "#000000"
+        opacity: Theme.dark ? 0.55 : 0.28
         focus: Settings.settingsOpen
         Keys.onEscapePressed: Settings.closeSettings()
 
         MouseArea {
             anchors.fill: parent
             onClicked: Settings.closeSettings()
+        }
+    }
+
+    // Wallpaper backdrop. Falling back to the scrim above if the file is gone.
+    Image {
+        id: wallpaper
+        anchors.fill: parent
+        source: root.wallpaperSource
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        cache: false
+        opacity: status === Image.Ready ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+    }
+
+    // Tone the wallpaper down the same amount top to bottom so the card always
+    // pops, while keeping the picture visible instead of a black slab.
+    Rectangle {
+        anchors.fill: parent
+        visible: wallpaper.visible
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Theme.dark ? "#99050A18" : "#80FFFFFF" }
+            GradientStop { position: 1.0; color: Theme.dark ? "#D9050A18" : "#D9FFFFFF" }
         }
     }
 
