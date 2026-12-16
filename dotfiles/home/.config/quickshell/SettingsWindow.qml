@@ -104,6 +104,8 @@ PanelWindow {
                             Icon { anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 15; color: Theme.textSecondary }
                             TextInput {
                                 anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left
+                                anchors.leftMargin: 35
                                 width: parent.width - 46
                                 color: Theme.textPrimary
                                 selectionColor: Theme.accentFill
@@ -329,7 +331,7 @@ PanelWindow {
                                     width: parent.width
                                     icon: "panel-bottom"
                                     label: "Expanded height"
-                                    value: (Settings.get("islandExpandedHeight", 388) - 300) / 180
+                                    value: (Settings.get("islandExpandedHeight", 450) - 300) / 180
                                     onMoved: Settings.set("islandExpandedHeight", Math.round(300 + value * 180))
                                 }
                             }
