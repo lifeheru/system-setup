@@ -113,3 +113,9 @@ Motion, Launcher, Notifications, Control Center, Lock Screen and System
 sections. Island dimensions, clock format, dark/light choice, reduced-motion
 preference and launcher search behavior are live settings saved in
 `~/.local/state/quickshell/settings.json`.
+
+
+The compact month calendar is available with **Super + Shift + K** or
+`qs ipc call island toggle calendar`. The control center includes a Focus
+(do-not-disturb) tile and a Night Light toggle powered by `wlsunset`, using a
+manual 06:00–18:00 day schedule that can be changed in ControlsView.qml.
