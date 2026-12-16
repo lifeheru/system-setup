@@ -81,3 +81,19 @@ the Alerts panel (`Super + N`). Clicking a popup runs the app's default action
 just closes it.
 
 Missing ones only disable their own feature; `tools/doctor.sh` lists them.
+
+
+## Skyglass — Azure Reverie
+
+The current design is **Skyglass — Azure Reverie**: near-black rounded island
+surfaces over a bright sky palette, with cloud-white text, periwinkle-blue
+selection/focus states, and restrained pastel status colours. The colors,
+radii, typography and animation values are generated from
+`~/.config/apple-theme/tokens.json`; change the tokens there rather than
+editing generated QML or app themes by hand.
+
+To update the installed shell after pulling changes in the setup repository,
+run `bash scripts/update.sh` from the cloned repository. It backs up the
+existing home configs, reapplies the desktop files, regenerates the palette,
+and restarts Quickshell. Use `bash scripts/update.sh --full` when package or
+application installer definitions changed too.
