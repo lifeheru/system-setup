@@ -276,3 +276,16 @@ Before replacing files under your home directory, `install.sh` backs them up
 under `~/.system-setup-backup-<timestamp>/`. Changes you made directly in
 `~/.config` are not automatically merged into Git; commit the corresponding
 repo changes first, or copy your local edits back after reviewing the backup.
+
+### Palette presets
+
+The Appearance settings include a searchable palette picker: **Skyglass**,
+**Ariadne**, **Catppuccin**, **Everblush**, **Everforest**, and **Gruvbox**.
+Selecting a palette regenerates Quickshell, Hyprland, Hyprlock, GTK, foot, Zed,
+Neovim, and btop themes. The choice is stored under
+`~/.local/state/apple-theme/preset`, outside the tracked config, so setup
+updates preserve it. From a terminal you can also run:
+
+```sh
+bash ~/.config/apple-theme/set-preset.sh gruvbox
+```
