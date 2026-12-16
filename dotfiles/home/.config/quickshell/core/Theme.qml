@@ -25,7 +25,7 @@ Singleton {
     readonly property color background:       dark ? "#050A18" : "#EFF5FF"
     readonly property color surface:          dark ? "#0A1020" : "#FFFFFF"
     readonly property color surfaceAlt:       dark ? "#111B30" : "#E6EFFB"
-    readonly property color surfaceRaised:    dark ? "#1C1C1E" : "#FFFFFF"
+    readonly property color surfaceRaised:    dark ? "#05080F" : "#FFFFFF"
 
     readonly property color textPrimary:      dark ? "#F7FAFF" : "#12203A"
     readonly property color textSecondary:    dark ? "#A7B8D2" : "#5B6F8D"
@@ -34,7 +34,7 @@ Singleton {
     readonly property color accent:           dark ? "#8AB4FF" : "#356FE2"
     readonly property color accentFill:       dark ? "#7CA8FF" : "#356FE2"
     readonly property color accentHover:      dark ? "#6E99F3" : "#2459C7"
-    readonly property color accentText:       dark ? "#F7FAFF" : "#FFFFFF"
+    readonly property color accentText:       dark ? "#071326" : "#FFFFFF"
     readonly property color accentReadable:   dark ? "#A8CAFF" : "#2459C7"
 
     readonly property color border:           dark ? "#263653" : "#C2D1E8"
