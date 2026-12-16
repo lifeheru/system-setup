@@ -46,6 +46,7 @@ Page {
         }
 
         Label {
+            visible: !Settings.get("notchMode", false)
             anchors.verticalCenter: parent.verticalCenter
 
             // "HH:mm" = 24-hour. For 12-hour with AM/PM use "h:mm AP".
@@ -61,6 +62,20 @@ Page {
             font.weight: Font.Medium
             // Small text gets slightly POSITIVE letter spacing.
             font.letterSpacing: 0.3
+        }
+
+        // Notch mode uses the compact row of status dots shown in Skyglass.
+        Repeater {
+            model: Settings.get("notchMode", false) ? 9 : 0
+            delegate: Rectangle {
+                required property int index
+                width: 4
+                height: 4
+                radius: 2
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.textPrimary
+                opacity: index === 4 ? 1 : 0.78
+            }
         }
     }
 
