@@ -13,8 +13,18 @@ copy_path() {
         return 0
     fi
     mkdir -p "$(dirname -- "$dst")"
-    rm -rf -- "$dst"
-    cp -a -- "$src" "$dst"
+    if [ -d "$src" ]; then
+        # Build the replacement beside the target, then swap it in. Hyprland and
+        # other watchers never see a half-copied config directory.
+        local tmp="${dst}.system-setup-new.$$"
+        rm -rf -- "$tmp"
+        cp -a -- "$src" "$tmp"
+        rm -rf -- "$dst"
+        mv -- "$tmp" "$dst"
+    else
+        rm -f -- "$dst"
+        cp -a -- "$src" "$dst"
+    fi
 }
 
 install_dotfiles() {
@@ -83,7 +93,17 @@ install_fonts() {
         return 0
     fi
     mkdir -p "$dst"
-    cp -a -- "$src"/. "$dst"/
+    # copy_path already keeps existing files; skip files that are hardlinked to
+    # the checkout so cp does not warn "are the same file" for every font.
+    local f rel
+    while IFS= read -r -d '' f; do
+        rel="${f#"$src"/}"
+        if [ -e "$dst/$rel" ] && [ "$f" -ef "$dst/$rel" ]; then
+            continue
+        fi
+        mkdir -p "$(dirname -- "$dst/$rel")"
+        cp -a -- "$f" "$dst/$rel"
+    done < <(find "$src" -type f -print0)
     if command -v fc-cache >/dev/null 2>&1; then
         fc-cache -f "$dst" >/dev/null 2>&1 || warn "fc-cache failed"
     fi
@@ -263,6 +283,12 @@ install_desktop() {
     install_sddm
     install_system_files
     enable_services
+
+    # Reload once more after every stage so Hyprland never keeps a stale parse
+    # error from the moment its config directory was being replaced.
+    if ! is_dry && command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
+        hyprctl reload >/dev/null 2>&1 || true
+    fi
 
     if ! is_dry && [ -d "$BACKUP_DIR" ]; then
         log "Backup of replaced files: $BACKUP_DIR"
