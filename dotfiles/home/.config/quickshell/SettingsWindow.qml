@@ -23,16 +23,16 @@ PanelWindow {
         ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     readonly property var sections: [
-        { id: "island", label: "Bar & Island", icon: "panel-top" },
-        { id: "media", label: "Media", icon: "music-2" },
-        { id: "clock", label: "Clock & Date", icon: "calendar-clock" },
-        { id: "appearance", label: "Appearance", icon: "palette" },
-        { id: "motion", label: "Motion", icon: "activity" },
+        { id: "island", label: "Bar & Island", icon: "monitor" },
+        { id: "media", label: "Media", icon: "music" },
+        { id: "clock", label: "Clock & Date", icon: "monitor" },
+        { id: "appearance", label: "Appearance", icon: "sun-moon" },
+        { id: "motion", label: "Motion", icon: "refresh-cw" },
         { id: "launcher", label: "Launcher", icon: "search" },
         { id: "notifications", label: "Notifications", icon: "bell" },
-        { id: "controls", label: "Control Center", icon: "sliders-horizontal" },
+        { id: "controls", label: "Control Center", icon: "speaker" },
         { id: "lock", label: "Lock Screen", icon: "lock" },
-        { id: "system", label: "System", icon: "monitor-cog" }
+        { id: "system", label: "System", icon: "monitor" }
     ]
     property string page: "island"
     property string searchQuery: ""
@@ -182,7 +182,7 @@ PanelWindow {
                                 width: 30; height: 30; radius: 10
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: Theme.accentFill
-                                Icon { anchors.centerIn: parent; name: "cloud-sun"; size: 17; color: Theme.accentText }
+                                Icon { anchors.centerIn: parent; name: "sun-moon"; size: 17; color: Theme.accentText }
                             }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -295,7 +295,7 @@ PanelWindow {
                                 }
                                 SliderBar {
                                     width: parent.width
-                                    icon: "panel-top"
+                                    icon: "monitor"
                                     label: "Bar height"
                                     value: (Settings.get("islandBarHeight", 34) - 22) / 18
                                     onMoved: Settings.set("islandBarHeight", Math.round(22 + value * 18))
@@ -312,7 +312,7 @@ PanelWindow {
                                 }
                                 SliderBar {
                                     width: parent.width
-                                    icon: "move-horizontal"
+                                    icon: "arrow-up"
                                     label: "Collapsed width"
                                     value: (Settings.get("islandCollapsedWidth", 112) - 72) / 88
                                     onMoved: Settings.set("islandCollapsedWidth", Math.round(72 + value * 88))
@@ -329,7 +329,7 @@ PanelWindow {
                                 }
                                 SliderBar {
                                     width: parent.width
-                                    icon: "panel-bottom"
+                                    icon: "monitor"
                                     label: "Expanded height"
                                     value: (Settings.get("islandExpandedHeight", 450) - 300) / 180
                                     onMoved: Settings.set("islandExpandedHeight", Math.round(300 + value * 180))
@@ -346,7 +346,7 @@ PanelWindow {
                                 }
                                 SliderBar {
                                     width: parent.width
-                                    icon: "arrow-up-down"
+                                    icon: "arrow-up"
                                     label: "Gap from screen edge"
                                     value: Settings.get("islandEdgeGap", 8) / 32
                                     onMoved: Settings.set("islandEdgeGap", Math.round(value * 32))
