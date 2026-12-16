@@ -176,7 +176,8 @@ PanelWindow {
 
         // A pill when small, big rounded corners when expanded. Computed from
         // the current height, so it morphs smoothly with no extra animation.
-        radius: Math.min(Theme.radiusXl, height / 2)
+        radius: root.expanded ? Math.min(Theme.radiusXl, height / 2)
+            : (Settings.get("notchMode", false) ? Theme.radiusMd : height / 2)
 
         // Solid, opaque surface + a hairline edge (no glass, no blur).
         color: Theme.surfaceRaised
