@@ -119,3 +119,7 @@ The compact month calendar is available with **Super + Shift + K** or
 `qs ipc call island toggle calendar`. The control center includes a Focus
 (do-not-disturb) tile and a Night Light toggle powered by `wlsunset`, using a
 manual 06:00–18:00 day schedule that can be changed in ControlsView.qml.
+
+The Appearance page includes a searchable palette picker for Skyglass, Ariadne,
+Catppuccin, Everblush, Everforest and Gruvbox. Selecting one regenerates the
+colors across supported apps and stores the choice outside the setup checkout.
