@@ -286,7 +286,7 @@ PanelWindow {
                                     width: parent.width - 92
                                     spacing: 4
                                     Label { text: "Notch mode"; font.weight: Font.Medium }
-                                    Label { text: "Use a compact rounded bar instead of a capsule."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                                    Label { text: "Show a compact row of status dots instead of the clock pill."; color: Theme.textSecondary; font.pixelSize: 11; wrapMode: Text.WordWrap }
                                 }
                                 Switch {
                                     anchors.verticalCenter: parent.verticalCenter
@@ -578,7 +578,7 @@ PanelWindow {
                                 Switch {
                                     anchors.verticalCenter: parent.verticalCenter
                                     checked: Settings.get("reducedMotion", false)
-                                    onToggled: {
+                                    onToggled: (value) => {
                                         Settings.set("reducedMotion", value)
                                         Theme.reducedMotion = value
                                     }
