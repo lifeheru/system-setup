@@ -48,6 +48,8 @@ Page {
     property real brightness: 0.5       // 0..1
     property bool hasBacklight: true    // false once brightnessctl says there is none
     property bool wifiOn: false
+    property bool nightLightOn: false
+    property bool hasNightLight: false
 
     readonly property var sink: Pipewire.defaultAudioSink     // your speakers
     readonly property var adapter: Bluetooth.defaultAdapter   // may be null
@@ -70,6 +72,8 @@ Page {
         if (active) {
             readBrightness.running = true
             readWifi.running = true
+            checkNightLight.running = true
+            readNightLight.running = true
         }
     }
 
@@ -98,6 +102,18 @@ Page {
         stdout: StdioCollector {
             onStreamFinished: root.wifiOn = (this.text.trim() === "enabled")
         }
+    }
+
+    Process {
+        id: checkNightLight
+        command: ["sh", "-c", "command -v wlsunset >/dev/null 2>&1"]
+        onExited: (exitCode) => { root.hasNightLight = (exitCode === 0) }
+    }
+
+    Process {
+        id: readNightLight
+        command: ["pgrep", "-x", "wlsunset"]
+        onExited: (exitCode) => { root.nightLightOn = (exitCode === 0) }
     }
 
     // ---- Layout -----------------------------------------------------------
@@ -174,6 +190,38 @@ Page {
                     if (root.adapter) root.adapter.enabled = !root.adapter.enabled
                 }
                 onDetailsRequested: root.openRequested("bluetooth")
+            }
+        }
+
+        // Focus / do-not-disturb and Night Light, matching the quick tiles.
+        Row {
+            width: parent.width
+            spacing: 10
+
+            Tile {
+                width: (parent.width - parent.spacing) / 2
+                title: "Focus"
+                subtitle: Notifications.dnd ? "On · Do Not Disturb" : "Off"
+                icon: Notifications.dnd ? "moon-star" : "moon"
+                on: Notifications.dnd
+                onClicked: Notifications.toggleDnd()
+            }
+
+            Tile {
+                width: (parent.width - parent.spacing) / 2
+                title: "Night Light"
+                subtitle: !root.hasNightLight ? "Install wlsunset" : (root.nightLightOn ? "On · until 06:00" : "Off")
+                icon: "sunset"
+                enabled: root.hasNightLight
+                on: root.nightLightOn
+                onClicked: {
+                    if (!root.hasNightLight) return
+                    if (root.nightLightOn)
+                        Quickshell.execDetached(["pkill", "-x", "wlsunset"])
+                    else
+                        Quickshell.execDetached(["wlsunset", "-T", "6500", "-t", "4000", "-S", "06:00", "-s", "18:00"])
+                    root.nightLightOn = !root.nightLightOn
+                }
             }
         }
 
