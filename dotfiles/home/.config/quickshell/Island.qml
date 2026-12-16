@@ -65,7 +65,7 @@ PanelWindow {
 
     readonly property var sizes: ({
         idle:       Qt.size(Settings.get("islandCollapsedWidth", 112), Settings.get("islandBarHeight", 34)),
-        controls:   Qt.size(380, Settings.get("islandExpandedHeight", 388)),
+        controls:   Qt.size(380, Settings.get("islandExpandedHeight", 450)),
         launcher:   Qt.size(520, 380),
         clipboard:  Qt.size(480, 380),
         wallpapers: Qt.size(760, 210),
