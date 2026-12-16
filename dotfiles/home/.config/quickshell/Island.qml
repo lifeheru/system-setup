@@ -64,8 +64,8 @@ PanelWindow {
     readonly property int trayCount: SystemTray.items.values.length
 
     readonly property var sizes: ({
-        idle:       Qt.size(112, 34),
-        controls:   Qt.size(380, 388),
+        idle:       Qt.size(Settings.get("islandCollapsedWidth", 112), Settings.get("islandBarHeight", 34)),
+        controls:   Qt.size(380, Settings.get("islandExpandedHeight", 388)),
         launcher:   Qt.size(520, 380),
         clipboard:  Qt.size(480, 380),
         wallpapers: Qt.size(760, 210),
@@ -118,7 +118,7 @@ PanelWindow {
     // Reserve space like a bar: 8px gap + 34px pill + 8px gap = 50px.
     // Windows start below it; a grown island overlaps them without pushing.
     exclusionMode: ExclusionMode.Normal
-    exclusiveZone: 50
+    exclusiveZone: Settings.get("islandEdgeGap", 8) * 2 + Settings.get("islandBarHeight", 34)
 
     // Only the island itself receives mouse input.
     mask: Region { item: island }
@@ -168,7 +168,7 @@ PanelWindow {
         id: island
 
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 8
+        y: Settings.get("islandEdgeGap", 8)
 
         // Follow the target size; the Behaviors below make every change a spring.
         width: root.target.width
