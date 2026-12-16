@@ -208,7 +208,6 @@ $font = {t["font"]["sans"]}
 
 general {{
     hide_cursor = false
-    grace = 0
 }}
 
 background {{
@@ -221,7 +220,7 @@ background {{
 
 input-field {{
     monitor =
-    size = 340, 52
+    size = 360, 52
     outline_thickness = 1
     inner_color = rgba({d["surface"].lstrip("#").lower()}e6)
     outer_color = rgba({accent}ff)
@@ -229,12 +228,12 @@ input-field {{
     fail_color = rgba({danger}ff)
     font_color = rgba({fg}ff)
     font_family = $font
-    placeholder_text = <span foreground="#{muted}">Enter your password</span>
-    fail_text = <span foreground="#{danger}">Incorrect password</span>
+    placeholder_text = Enter your password
+    fail_text = Incorrect password
     rounding = {s["window"]}
     fade_on_empty = false
     dots_spacing = 0.35
-    position = 0, 90
+    position = 0, -20
     halign = center
     valign = center
 }}
@@ -245,7 +244,7 @@ label {{
     font_size = 96
     font_family = $font
     color = rgba({fg}ff)
-    position = 0, 150
+    position = 0, 190
     halign = center
     valign = center
 }}
