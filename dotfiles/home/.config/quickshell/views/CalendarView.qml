@@ -116,7 +116,7 @@ Page {
             width: parent.width
             columns: 7
             rows: 6
-            rowSpacing: 5
+            rowSpacing: 4
             columnSpacing: 4
 
             Repeater {
@@ -124,7 +124,7 @@ Page {
                 delegate: Rectangle {
                     required property var modelData
                     width: (dates.width - dates.columnSpacing * 6) / 7
-                    height: 31
+                    height: 25
                     radius: 15
                     color: modelData.offset === 0 && modelData.day === root.selectedDay
                         ? Theme.accentFill : "transparent"
